@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Navbar from "@/components/navbar";
+import Navbar from "@/components/shared/navbar";
 
 interface MainLayoutProps {
   children: ReactNode;

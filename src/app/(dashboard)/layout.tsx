@@ -1,14 +1,26 @@
+
 import type { ReactNode } from "react";
+import DashboardSidebar from "@/components/dashboard/sidebar";
+import DashboardHeader from "@/components/dashboard/dashboard-header";
 
 interface DashboardLayoutProps {
   children: ReactNode;
 }
 
-export default function DashboardLayout({ children }: DashboardLayoutProps) {
+export default function DashboardLayout({
+  children,
+}: DashboardLayoutProps) {
   return (
-    <div className="min-h-screen bg-[#031216] text-[#F4FBFC]">
-      {/* Future Sidebar and Header will be rendered here */}
-      <main className="flex-1">{children}</main>
+    <div className="flex min-h-screen bg-[#05161A] text-[#F4FBFC]">
+      <DashboardSidebar />
+
+      <div className="min-w-0 flex-1">
+        <DashboardHeader />
+
+        <main className="p-5 md:p-8">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Menu, X, ShoppingBag } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { Button } from "../ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default function Navbar() {
   const router = useRouter();
@@ -66,14 +68,37 @@ export default function Navbar() {
           {isPending ? (
             <div className="h-10 w-24 animate-pulse rounded-full bg-[#072027]" />
           ) : session?.user ? (
-            <button
-              type="button"
-              onClick={handleSignOut}
-              disabled={signingOut}
-              className="rounded-full bg-[#06C2D4] px-5 py-2.5 text-sm font-semibold text-[#03161B] shadow-md shadow-cyan-500/25 transition hover:bg-[#19D4E6] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {signingOut ? "Signing Out..." : "Sign Out"}
-            </button>
+            <div className="flex gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <Avatar size="lg">
+                  <AvatarImage
+                    src={session.user.image ?? ""}
+                    alt="@shadcn" />
+                  <AvatarFallback>CN</AvatarFallback>
+                </Avatar>
+              </div>
+
+              <Link
+                href={'/dashboard'}
+              >
+                <Button
+                  type="button"
+                  className="rounded-full bg-[#06C2D4] px-5 py-5 text-sm font-semibold text-[#03161B] shadow-md shadow-cyan-500/25 transition hover:bg-[#19D4E6] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  Dashboard
+                </Button>
+              </Link>
+              
+              <Button
+                type="button"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                className="rounded-full bg-[#06C2D4] px-5 py-5 text-sm font-semibold text-[#03161B] shadow-md shadow-cyan-500/25 transition hover:bg-[#19D4E6] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {signingOut ? "Signing Out..." : "Sign Out"}
+              </Button>
+            </div>
+
           ) : (
             <>
               <Link
