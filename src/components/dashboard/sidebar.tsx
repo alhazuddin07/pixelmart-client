@@ -16,6 +16,7 @@ import {
     LogOut,
     Menu,
     X,
+    Store,
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
@@ -32,6 +33,11 @@ const menuItems: Record<
         { label: "My Orders", href: "/dashboard/buyer/orders", icon: Package },
         { label: "Wishlist", href: "/dashboard/buyer/wishlist", icon: Heart },
         { label: "My Profile", href: "/dashboard/buyer/profile", icon: User },
+        {
+            label: "Become a Seller",
+            href: "/dashboard/buyer/become-seller",
+            icon: Store,
+        },
     ],
 
     seller: [
@@ -88,14 +94,13 @@ export default function DashboardSidebar() {
             )}
 
             <aside
-                className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-[#294D61] bg-[#072E33] transition-transform duration-300 lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"
-                    }`}
+                className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-[#294D61] bg-[#072E33] transition-transform duration-300 lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:translate-x-0 ${
+                    mobileOpen ? "translate-x-0" : "-translate-x-full"
+                }`}
             >
-
                 {/* Modern Logo */}
                 <div className="flex h-20 items-center justify-between border-b border-[#294D61] px-6">
                     <Link href="/" className="group flex items-center gap-3">
-                        {/* Logo Icon */}
                         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F969C] to-[#0C7075] shadow-lg shadow-[#0F969C]/20 transition-all duration-300 group-hover:scale-105 group-hover:shadow-[#0F969C]/40">
                             <ShoppingBag
                                 size={23}
@@ -104,7 +109,6 @@ export default function DashboardSidebar() {
                             />
                         </div>
 
-                        {/* Brand Name */}
                         <div className="flex flex-col">
                             <span className="font-(family-name:--font-archivo-black) text-xl tracking-tight text-[#F4FBFC]">
                                 Pixel<span className="text-[#0F969C]">Mart</span>
@@ -125,7 +129,6 @@ export default function DashboardSidebar() {
                         <X size={21} />
                     </button>
                 </div>
-
 
                 {/* Role */}
                 <div className="mx-5 mt-6 rounded-xl border border-[#294D61] bg-[#05161A] p-4">
@@ -160,10 +163,11 @@ export default function DashboardSidebar() {
                                 key={item.href}
                                 href={item.href}
                                 onClick={() => setMobileOpen(false)}
-                                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all ${isActive
-                                    ? "bg-[#0F969C] text-white shadow-lg shadow-[#0F969C]/20"
-                                    : "text-[#B8D1D8] hover:bg-[#0C7075]/30 hover:text-white"
-                                    }`}
+                                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all ${
+                                    isActive
+                                        ? "bg-[#0F969C] text-white shadow-lg shadow-[#0F969C]/20"
+                                        : "text-[#B8D1D8] hover:bg-[#0C7075]/30 hover:text-white"
+                                }`}
                             >
                                 <Icon size={19} />
                                 {item.label}
@@ -182,7 +186,6 @@ export default function DashboardSidebar() {
                         Sign Out
                     </button>
                 </div>
-
             </aside>
         </>
     );
