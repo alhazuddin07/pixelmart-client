@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import DashboardSidebar from "@/components/dashboard/sidebar";
 import DashboardHeader from "@/components/dashboard/dashboard-header";
+import { Toaster } from "@/components/ui/toast";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -21,6 +22,9 @@ export default function DashboardLayout({
           {children}
         </main>
       </div>
+
+      <Toaster />
+
     </div>
   );
 }

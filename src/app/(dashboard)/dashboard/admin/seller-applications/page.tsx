@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -14,6 +15,7 @@ import {
     Check,
     Loader2,
 } from "lucide-react";
+import { toast } from "@/components/ui/toast";
 
 interface ISellerApplication {
     _id: string;
@@ -58,15 +60,12 @@ export default function SellerApplicationsPage() {
         useState<ISellerApplication | null>(null);
 
     const [rejectionReason, setRejectionReason] = useState("");
-
-    const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
+    const [approvePopoverOpen, setApprovePopoverOpen] = useState(false);
 
     // Fetch applications
     const fetchApplications = useCallback(async () => {
         try {
             setLoading(true);
-            setError("");
 
             const response = await fetch(
                 `${API_URL}/seller-applications`,
@@ -92,11 +91,13 @@ export default function SellerApplicationsPage() {
                     : data?.applications ?? []
             );
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Something went wrong."
-            );
+            toast.add({
+                title: "Error",
+                description:
+                    err instanceof Error
+                        ? err.message
+                        : "Something went wrong.",
+            });
         } finally {
             setLoading(false);
         }
@@ -175,16 +176,8 @@ export default function SellerApplicationsPage() {
 
     // Approve application
     const handleApprove = async (id: string) => {
-        const confirmed = window.confirm(
-            "Are you sure you want to approve this seller application?"
-        );
-
-        if (!confirmed) return;
-
         try {
             setActionLoading(true);
-            setError("");
-            setSuccess("");
 
             const response = await fetch(
                 `${API_URL}/seller-applications/${id}/approve`,
@@ -202,17 +195,22 @@ export default function SellerApplicationsPage() {
                 );
             }
 
-            setSuccess("Seller application approved successfully!");
+            toast.add({
+                title: "Success",
+                description: "Seller application approved successfully!",
+            });
 
             setSelectedApplication(null);
 
             await fetchApplications();
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Something went wrong."
-            );
+            toast.add({
+                title: "Error",
+                description:
+                    err instanceof Error
+                        ? err.message
+                        : "Something went wrong.",
+            });
         } finally {
             setActionLoading(false);
         }
@@ -223,14 +221,15 @@ export default function SellerApplicationsPage() {
         if (!rejectingApplication) return;
 
         if (!rejectionReason.trim()) {
-            setError("Please provide a rejection reason.");
+            toast.add({
+                title: "Error",
+                description: "Please provide a rejection reason.",
+            });
             return;
         }
 
         try {
             setActionLoading(true);
-            setError("");
-            setSuccess("");
 
             const response = await fetch(
                 `${API_URL}/seller-applications/${rejectingApplication._id}/reject`,
@@ -254,7 +253,10 @@ export default function SellerApplicationsPage() {
                 );
             }
 
-            setSuccess("Seller application rejected successfully!");
+            toast.add({
+                title: "Success",
+                description: "Seller application rejected successfully!",
+            });
 
             setRejectingApplication(null);
             setSelectedApplication(null);
@@ -262,11 +264,13 @@ export default function SellerApplicationsPage() {
 
             await fetchApplications();
         } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Something went wrong."
-            );
+            toast.add({
+                title: "Error",
+                description:
+                    err instanceof Error
+                        ? err.message
+                        : "Something went wrong.",
+            });
         } finally {
             setActionLoading(false);
         }
@@ -333,31 +337,6 @@ export default function SellerApplicationsPage() {
                     Refresh
                 </button>
             </section>
-
-            {/* Messages */}
-            {error && (
-                <div className="flex items-center justify-between gap-3 break-words rounded-xl border border-red-400/25 bg-red-400/5 px-4 py-3 text-sm text-red-400 shadow-[0_8px_24px_-12px_rgba(248,113,113,0.4)] backdrop-blur-md">
-                    <span>{error}</span>
-                    <button
-                        onClick={() => setError("")}
-                        className="shrink-0 rounded-lg p-1 transition hover:bg-red-400/15"
-                    >
-                        <X size={17} />
-                    </button>
-                </div>
-            )}
-
-            {success && (
-                <div className="flex items-center justify-between gap-3 break-words rounded-xl border border-[#35D5D0]/25 bg-[#35D5D0]/5 px-4 py-3 text-sm text-[#35D5D0] shadow-[0_8px_24px_-12px_rgba(53,213,208,0.45)] backdrop-blur-md">
-                    <span>{success}</span>
-                    <button
-                        onClick={() => setSuccess("")}
-                        className="shrink-0 rounded-lg p-1 transition hover:bg-[#35D5D0]/15"
-                    >
-                        <X size={17} />
-                    </button>
-                </div>
-            )}
 
             {/* Statistics */}
             <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
@@ -565,7 +544,10 @@ export default function SellerApplicationsPage() {
             {selectedApplication && (
                 <div
                     className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-                    onClick={() => setSelectedApplication(null)}
+                    onClick={() => {
+                        setApprovePopoverOpen(false);
+                        setSelectedApplication(null);
+                    }}
                 >
                     <div
                         className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto overflow-x-hidden rounded-t-3xl border border-[#294D61]/70 bg-gradient-to-br from-[#072E33] via-[#0A2F38] to-[#072E33] p-5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] [scrollbar-width:thin] [scrollbar-color:#294D61_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#294D61] sm:rounded-3xl sm:p-7"
@@ -585,7 +567,10 @@ export default function SellerApplicationsPage() {
                             </div>
 
                             <button
-                                onClick={() => setSelectedApplication(null)}
+                                onClick={() => {
+                                    setApprovePopoverOpen(false);
+                                    setSelectedApplication(null);
+                                }}
                                 className="shrink-0 rounded-xl border border-transparent p-2 text-[#6DA5C0] transition-all duration-200 hover:rotate-90 hover:border-[#294D61] hover:bg-[#0C7075]/20 hover:text-white"
                             >
                                 <X size={20} />
@@ -678,26 +663,63 @@ export default function SellerApplicationsPage() {
                             {/* Actions */}
                             {selectedApplication.status === "pending" && (
                                 <div className="flex flex-col gap-3 border-t border-[#294D61]/60 pt-5 sm:flex-row">
-                                    <button
-                                        onClick={() =>
-                                            handleApprove(selectedApplication._id)
-                                        }
-                                        disabled={actionLoading}
-                                        className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0F969C] to-[#35D5D0] px-5 py-3 text-sm font-semibold text-[#05161A] shadow-[0_8px_24px_-8px_rgba(53,213,208,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_-8px_rgba(53,213,208,0.75)] active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
-                                    >
-                                        {actionLoading ? (
-                                            <Loader2 size={17} className="animate-spin" />
-                                        ) : (
+                                    <div className="relative flex-1">
+                                        <button
+                                            type="button"
+                                            onClick={() => setApprovePopoverOpen((open) => !open)}
+                                            disabled={actionLoading}
+                                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0F969C] to-[#35D5D0] px-5 py-3 text-sm font-semibold text-[#05161A] shadow-[0_8px_24px_-8px_rgba(53,213,208,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_-8px_rgba(53,213,208,0.75)] active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                                        >
                                             <Check size={17} />
+                                            Approve Application
+                                        </button>
+
+                                        {approvePopoverOpen && (
+                                            <div className="absolute bottom-full left-1/2 z-[130] mb-3 w-72 max-w-[calc(100vw-3rem)] -translate-x-1/2 rounded-2xl border border-[#294D61]/70 bg-gradient-to-br from-[#072E33] via-[#0A2F38] to-[#072E33] p-4 text-[#F4FBFC] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.8)]">
+                                                <p className="text-sm font-semibold text-[#F4FBFC]">
+                                                    Confirm approval?
+                                                </p>
+
+                                                <p className="mt-1 text-xs leading-5 text-[#8DBBD2]">
+                                                    Are you sure you want to approve this seller application?
+                                                </p>
+
+                                                <div className="mt-4 flex justify-end gap-2">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setApprovePopoverOpen(false)}
+                                                        disabled={actionLoading}
+                                                        className="rounded-lg border border-[#294D61] px-3.5 py-2 text-xs font-semibold text-[#B8D1D8] transition-colors hover:bg-[#05161A] hover:text-white disabled:opacity-50"
+                                                    >
+                                                        Cancel
+                                                    </button>
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setApprovePopoverOpen(false);
+                                                            handleApprove(selectedApplication._id);
+                                                        }}
+                                                        disabled={actionLoading}
+                                                        className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#0F969C] to-[#35D5D0] px-3.5 py-2 text-xs font-semibold text-[#05161A] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    >
+                                                        {actionLoading ? (
+                                                            <Loader2 size={14} className="animate-spin" />
+                                                        ) : (
+                                                            <Check size={14} />
+                                                        )}
+                                                        Confirm
+                                                    </button>
+                                                </div>
+                                            </div>
                                         )}
-                                        Approve Application
-                                    </button>
+                                    </div>
 
                                     <button
                                         onClick={() => {
+                                            setApprovePopoverOpen(false);
                                             setRejectingApplication(selectedApplication);
                                             setRejectionReason("");
-                                            setError("");
                                         }}
                                         disabled={actionLoading}
                                         className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-red-400/5 px-5 py-3 text-sm font-semibold text-red-400 transition-all duration-300 hover:-translate-y-0.5 hover:border-red-400/60 hover:bg-red-400/15 hover:shadow-[0_10px_24px_-10px_rgba(248,113,113,0.5)] active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
