@@ -1,11 +1,11 @@
 import React from 'react';
 
-const ProductsPage = () => {
+const page = () => {
     return (
         <div>
-            my products
+            only my added products
         </div>
     );
 };
 
-export default ProductsPage;
+export default page;

@@ -75,7 +75,7 @@ const menuItems: Record<
     },
     {
       label: "Add Product",
-      href: "/dashboard/seller/add-product",
+      href: "/dashboard/seller/products/add",
       icon: Plus,
     },
     {
@@ -136,6 +136,14 @@ export default function DashboardSidebar() {
     | undefined;
 
   const items = role ? menuItems[role] : [];
+
+  const activeHref = [...items]
+    .filter(
+      (item) =>
+        pathname === item.href ||
+        pathname.startsWith(`${item.href}/`)
+    )
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   const handleSignOut = async () => {
     await authClient.signOut();
@@ -219,11 +227,8 @@ export default function DashboardSidebar() {
             const Icon = item.icon;
 
             const isActive =
-              pathname === item.href ||
-              (item.href !== "/dashboard/buyer" &&
-                item.href !== "/dashboard/seller" &&
-                item.href !== "/dashboard/admin" &&
-                pathname.startsWith(`${item.href}/`));
+              pathname === item.href &&
+              activeHref === item.href;
 
             return (
               <Link
@@ -231,8 +236,8 @@ export default function DashboardSidebar() {
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all ${isActive
-                    ? "bg-[#0F969C] text-white shadow-lg shadow-[#0F969C]/20"
-                    : "text-[#B8D1D8] hover:bg-[#0C7075]/30 hover:text-white"
+                  ? "bg-[#0F969C] text-white shadow-lg shadow-[#0F969C]/20"
+                  : "text-[#B8D1D8] hover:bg-[#0C7075]/30 hover:text-white"
                   }`}
               >
                 <Icon size={19} />
