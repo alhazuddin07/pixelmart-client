@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo_Black, Geist_Mono, Manrope } from "next/font/google";
 import "./globals.css";
+import { Toaster } from "@/components/ui/toast";
 
 const archivoBlack = Archivo_Black({
   weight: "400",
@@ -34,6 +35,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-[#031216] font-sans text-[#F4FBFC]">
         {children}
       </body>
+
+      <Toaster />
+
     </html>
   );
 }

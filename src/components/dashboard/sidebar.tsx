@@ -18,6 +18,7 @@ import {
   Menu,
   X,
   Store,
+  Tags,
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
@@ -106,6 +107,11 @@ const menuItems: Record<
       icon: Package,
     },
     {
+      label: "Manage Categories",
+      href: "/dashboard/admin/categories",
+      icon: Tags,
+    },
+    {
       label: "Seller Applications",
       href: "/dashboard/admin/seller-applications",
       icon: ClipboardCheck,
@@ -156,9 +162,8 @@ export default function DashboardSidebar() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-[#294D61] bg-[#072E33] transition-transform duration-300 lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:translate-x-0 ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-[#294D61] bg-[#072E33] transition-transform duration-300 lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
       >
         {/* Logo */}
         <div className="flex h-20 items-center justify-between border-b border-[#294D61] px-6">
@@ -225,11 +230,10 @@ export default function DashboardSidebar() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all ${
-                  isActive
+                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all ${isActive
                     ? "bg-[#0F969C] text-white shadow-lg shadow-[#0F969C]/20"
                     : "text-[#B8D1D8] hover:bg-[#0C7075]/30 hover:text-white"
-                }`}
+                  }`}
               >
                 <Icon size={19} />
                 {item.label}
