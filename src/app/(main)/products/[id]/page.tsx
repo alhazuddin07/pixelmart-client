@@ -1,10 +1,10 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { toast } from "@/components/ui/toast";
 import {
   ArrowLeft,
@@ -61,6 +61,46 @@ interface IProduct {
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+
+// Shared background (same as hero / featured / products page)
+function PageBackground() {
+  return (
+    <>
+      <div
+        aria-hidden="true"
+        className="hero-grid pointer-events-none absolute inset-0 -z-10"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-40 top-10 -z-10 h-96 w-96 rounded-full bg-[#0F969C]/20 blur-[120px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-32 bottom-0 -z-10 h-96 w-96 rounded-full bg-[#35D5D0]/15 blur-[120px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-0 -z-10 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-[#6DE8E3]/10 blur-[110px]"
+      />
+    </>
+  );
+}
+
+// Small section title with the teal bar
+function SectionTitle({
+  children,
+  className = "text-2xl",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <h2 className={`flex items-center gap-3 font-bold ${className}`}>
+      <span className="h-6 w-1 rounded-full bg-gradient-to-b from-[#35D5D0] to-[#0F969C]" />
+      {children}
+    </h2>
+  );
+}
 
 export default function ProductDetailsPage() {
   const params = useParams<{ id: string }>();
@@ -319,7 +359,6 @@ export default function ProductDetailsPage() {
     }
   };
 
-
   // Fetch buyer wishlist status
   useEffect(() => {
     if (!params.id || sessionLoading) return;
@@ -427,7 +466,6 @@ export default function ProductDetailsPage() {
       setWishlistSubmitting(false);
     }
   };
-
 
   // Submit or update review
   const handleSubmitReview = async () => {
@@ -579,16 +617,35 @@ export default function ProductDetailsPage() {
   // Loading state
   if (loading) {
     return (
-      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#05161A]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute h-96 w-96 rounded-full bg-[#0F969C]/20 blur-[120px]"
-        />
-        <div className="relative rounded-full bg-[#35D5D0]/10 p-5 ring-1 ring-[#35D5D0]/30">
-          <Loader2
-            size={36}
-            className="animate-spin text-[#35D5D0]"
-          />
+      <main className="relative isolate min-h-screen overflow-hidden bg-[#05161A] px-5 py-12 md:px-10 lg:px-16">
+        <PageBackground />
+
+        <div className="relative mx-auto max-w-7xl">
+          <div className="mb-9 h-10 w-44 animate-pulse rounded-full bg-[#294D61]/40" />
+
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
+            <div>
+              <div className="aspect-[4/3] animate-pulse rounded-3xl border border-[#294D61]/60 bg-[#072E33]/50" />
+              <div className="mt-5 grid grid-cols-4 gap-3">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="aspect-square animate-pulse rounded-xl bg-[#294D61]/30"
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-5">
+              <div className="h-7 w-32 animate-pulse rounded-full bg-[#294D61]/50" />
+              <div className="h-12 w-3/4 animate-pulse rounded bg-[#294D61]/50" />
+              <div className="h-4 w-full animate-pulse rounded bg-[#294D61]/30" />
+              <div className="h-4 w-2/3 animate-pulse rounded bg-[#294D61]/30" />
+              <div className="h-24 w-full animate-pulse rounded-2xl bg-[#294D61]/30" />
+              <div className="h-40 w-full animate-pulse rounded-2xl bg-[#294D61]/30" />
+              <div className="h-14 w-full animate-pulse rounded-2xl bg-[#294D61]/40" />
+            </div>
+          </div>
         </div>
       </main>
     );
@@ -597,30 +654,36 @@ export default function ProductDetailsPage() {
   // Product not found
   if (error && !product) {
     return (
-      <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#05161A] px-5 text-center text-[#F4FBFC]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute h-96 w-96 rounded-full bg-[#0F969C]/15 blur-[120px]"
-        />
+      <main className="relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#05161A] px-5 text-center text-[#F4FBFC]">
+        <PageBackground />
 
-        <div className="relative mb-5 rounded-full bg-[#35D5D0]/10 p-5 ring-1 ring-[#35D5D0]/30">
-          <Package size={48} className="text-[#35D5D0]" />
-        </div>
-
-        <h1 className="relative text-3xl font-extrabold tracking-tight">
-          Product Not Found
-        </h1>
-
-        <p className="relative mt-3 max-w-md text-[#A8C3C8]">
-          {error}
-        </p>
-
-        <Link
-          href="/products"
-          className="relative mt-8 rounded-xl bg-gradient-to-r from-[#0F969C] to-[#35D5D0] px-7 py-3 font-semibold text-[#05161A] shadow-lg shadow-[#35D5D0]/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#35D5D0]/30 active:scale-[0.98]"
+        <motion.div
+          initial={{ opacity: 0, y: 25 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="relative flex flex-col items-center"
         >
-          Back to Products
-        </Link>
+          <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#35D5D0]/20 bg-[#35D5D0]/10 shadow-[0_0_60px_-10px_rgba(53,213,208,0.4)]">
+            <Package size={38} className="text-[#35D5D0]" />
+          </div>
+
+          <h1 className="font-[family-name:var(--font-archivo-black)] text-3xl tracking-tight md:text-4xl">
+            Product Not Found
+          </h1>
+
+          <p className="mt-4 max-w-md text-[#A5C1C9]">{error}</p>
+
+          <Link
+            href="/products"
+            className="group mt-8 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0F969C] to-[#35D5D0] px-7 py-3 font-semibold text-[#05161A] shadow-lg shadow-[#35D5D0]/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#35D5D0]/30 active:scale-[0.98]"
+          >
+            <ArrowLeft
+              size={18}
+              className="transition-transform group-hover:-translate-x-1"
+            />
+            Back to Products
+          </Link>
+        </motion.div>
       </main>
     );
   }
@@ -638,6 +701,12 @@ export default function ProductDetailsPage() {
   const hasDiscount =
     product.discountPrice !== undefined &&
     product.discountPrice < product.regularPrice;
+
+  const discountPercent = hasDiscount
+    ? Math.round(
+      ((product.regularPrice - finalPrice) / product.regularPrice) * 100
+    )
+    : 0;
 
   const fileSizeMB = (
     product.fileSize /
@@ -659,49 +728,75 @@ export default function ProductDetailsPage() {
     !isBuyer ||
     hasPurchased;
 
+  const benefits = [
+    { icon: ShieldCheck, text: "Secure payment with Stripe" },
+    { icon: Download, text: "Digital download after successful purchase" },
+    { icon: Check, text: "One-time purchase" },
+  ];
+
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#05161A] px-5 py-12 text-[#F4FBFC] md:px-10 lg:px-16">
-      {/* Decorative background glows */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-[#0F969C]/20 blur-[120px]"
-      />
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-40 top-1/3 h-[26rem] w-[26rem] rounded-full bg-[#35D5D0]/10 blur-[130px]"
-      />
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(53,213,208,0.07)_1px,transparent_0)] [background-size:28px_28px]"
-      />
+    <main className="relative isolate min-h-screen overflow-hidden bg-[#05161A] px-5 py-12 text-[#F4FBFC] md:px-10 lg:px-16 lg:py-16">
+      <PageBackground />
 
       <div className="relative mx-auto max-w-7xl">
         {/* Back Navigation */}
-        <Link
-          href="/products"
-          className="group mb-9 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-[#A8C3C8] backdrop-blur transition-all duration-300 hover:border-[#35D5D0]/40 hover:text-[#35D5D0]"
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5 }}
         >
-          <ArrowLeft
-            size={17}
-            className="transition-transform duration-300 group-hover:-translate-x-1"
-          />
-          Back to Products
-        </Link>
+          <Link
+            href="/products"
+            className="group mb-9 inline-flex items-center gap-2 rounded-full border border-[#35D5D0]/25 bg-[#35D5D0]/10 px-4 py-2 text-sm font-semibold text-[#35D5D0] backdrop-blur-md transition-all duration-300 hover:border-[#35D5D0]/60 hover:bg-[#35D5D0]/20 hover:shadow-[0_0_24px_-6px_#35D5D0]"
+          >
+            <ArrowLeft
+              size={17}
+              className="transition-transform duration-300 group-hover:-translate-x-1"
+            />
+            Back to Products
+          </Link>
+        </motion.div>
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
           {/* Product Images */}
-          <section className="lg:sticky lg:top-8 lg:self-start">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-[#0A3A40] to-[#072E33] shadow-2xl shadow-black/30 ring-1 ring-[#35D5D0]/10">
-              <Image
-                src={selectedImage || product.thumbnailImage}
-                alt={product.name}
-                fill
-                priority
-                unoptimized
-                className="object-contain p-2 transition duration-500"
-              />
+          <motion.section
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="lg:sticky lg:top-28 lg:self-start"
+          >
+            <div className="group relative aspect-[4/3] overflow-hidden rounded-3xl border border-[#294D61]/60 bg-[#072E33]/60 shadow-[0_20px_60px_-15px_rgba(53,213,208,0.25)] backdrop-blur-xl">
+              {/* Top shine line */}
+              <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-[#35D5D0]/60 to-transparent" />
+
+              <motion.div
+                key={selectedImage || product.thumbnailImage}
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.4 }}
+                className="absolute inset-0"
+              >
+                <Image
+                  src={selectedImage || product.thumbnailImage}
+                  alt={product.name}
+                  fill
+                  priority
+                  unoptimized
+                  className="object-contain p-2"
+                />
+              </motion.div>
+
+              {product.fileType && (
+                <span className="absolute left-4 top-4 z-10 rounded-full border border-white/10 bg-black/40 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur-md">
+                  {product.fileType}
+                </span>
+              )}
+
+              {hasDiscount && (
+                <span className="absolute right-4 top-4 z-10 rounded-full bg-gradient-to-r from-[#0F969C] to-[#35D5D0] px-3 py-1 text-xs font-extrabold text-[#05161A] shadow-lg shadow-[#35D5D0]/30">
+                  -{discountPercent}%
+                </span>
+              )}
             </div>
 
             {images.length > 1 && (
@@ -711,9 +806,10 @@ export default function ProductDetailsPage() {
                     key={`${image}-${index}`}
                     type="button"
                     onClick={() => setSelectedImage(image)}
+                    aria-label={`Show preview ${index + 1}`}
                     className={`relative aspect-square overflow-hidden rounded-xl border-2 bg-[#072E33] transition-all duration-300 hover:-translate-y-1 ${selectedImage === image
-                      ? "border-[#35D5D0] shadow-lg shadow-[#35D5D0]/20 ring-2 ring-[#35D5D0]/20"
-                      : "border-[#294D61]/70 opacity-70 hover:border-[#0F969C] hover:opacity-100"
+                      ? "border-[#35D5D0] shadow-lg shadow-[#35D5D0]/25 ring-2 ring-[#35D5D0]/20"
+                      : "border-[#294D61]/70 opacity-60 hover:border-[#0F969C] hover:opacity-100"
                       }`}
                   >
                     <Image
@@ -727,25 +823,35 @@ export default function ProductDetailsPage() {
                 ))}
               </div>
             )}
-          </section>
+          </motion.section>
 
           {/* Product Information */}
-          <section>
-            <p className="mb-4 inline-block rounded-full border border-[#35D5D0]/30 bg-[#35D5D0]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#35D5D0] backdrop-blur">
+          <motion.section
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+          >
+            <div className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-[#35D5D0]/25 bg-[#35D5D0]/10 py-2 pl-3 pr-4 text-xs font-bold uppercase tracking-[0.16em] text-[#35D5D0] backdrop-blur-md">
+              <span className="relative flex h-2 w-2">
+                <span className="hero-ping absolute inline-flex h-full w-full rounded-full bg-[#35D5D0]" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#35D5D0]" />
+              </span>
               {product.category?.name || "Digital Product"}
-            </p>
+            </div>
 
-            <h1 className="text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">
+            <h1 className="font-[family-name:var(--font-archivo-black)] text-3xl leading-[1.15] tracking-tight md:text-5xl">
               {product.name}
             </h1>
 
-            <p className="mt-5 leading-8 text-[#A8C3C8]">
+            <p className="mt-5 leading-8 text-[#A5C1C9]">
               {product.shortDescription}
             </p>
 
             {/* Price */}
-            <div className="mt-8 flex flex-wrap items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur">
-              <span className="bg-gradient-to-r from-[#35D5D0] to-[#6DE8E3] bg-clip-text text-4xl font-extrabold text-transparent">
+            <div className="relative mt-8 flex flex-wrap items-center gap-4 overflow-hidden rounded-2xl border border-[#294D61]/60 bg-[#072E33]/60 p-5 backdrop-blur-xl">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#35D5D0]/50 to-transparent" />
+
+              <span className="hero-shimmer-text bg-gradient-to-r from-[#35D5D0] via-[#B5FFFB] to-[#0F969C] bg-clip-text text-4xl font-extrabold text-transparent">
                 ${finalPrice.toFixed(2)}
               </span>
 
@@ -755,91 +861,57 @@ export default function ProductDetailsPage() {
                     ${product.regularPrice.toFixed(2)}
                   </span>
 
-                  <span className="rounded-full bg-gradient-to-r from-[#35D5D0] to-[#0F969C] px-3.5 py-1 text-sm font-bold text-[#05161A] shadow-lg shadow-[#35D5D0]/20">
-                    {Math.round(
-                      ((product.regularPrice - finalPrice) /
-                        product.regularPrice) *
-                      100
-                    )}
-                    % OFF
+                  <span className="rounded-full bg-gradient-to-r from-[#0F969C] to-[#35D5D0] px-3.5 py-1 text-sm font-bold text-[#05161A] shadow-lg shadow-[#35D5D0]/25">
+                    {discountPercent}% OFF
                   </span>
                 </>
               )}
             </div>
 
             {/* File Information */}
-            <div className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#0A3A40] to-[#072E33] p-6 shadow-lg shadow-black/20">
-              <h2 className="mb-5 flex items-center gap-3 text-lg font-bold">
-                <span className="h-5 w-1 rounded-full bg-gradient-to-b from-[#35D5D0] to-[#0F969C]" />
+            <div className="mt-6 overflow-hidden rounded-2xl border border-[#294D61]/60 bg-[#072E33]/60 p-6 shadow-lg shadow-black/20 backdrop-blur-xl">
+              <SectionTitle className="mb-5 text-lg">
                 Product Information
-              </h2>
+              </SectionTitle>
 
               <div className="space-y-4 text-sm">
-                <div className="flex items-center justify-between border-b border-white/5 pb-4">
-                  <span className="text-[#A8C3C8]">
-                    File Format
-                  </span>
-                  <span className="rounded-md bg-[#35D5D0]/10 px-3 py-1 font-semibold text-[#35D5D0]">
+                <div className="flex items-center justify-between border-b border-[#294D61]/50 pb-4">
+                  <span className="text-[#A5C1C9]">File Format</span>
+                  <span className="rounded-md border border-[#35D5D0]/20 bg-[#35D5D0]/10 px-3 py-1 font-semibold text-[#35D5D0]">
                     {product.fileType}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between border-b border-white/5 pb-4">
-                  <span className="text-[#A8C3C8]">
-                    File Size
-                  </span>
-                  <span className="font-semibold">
-                    {fileSizeMB} MB
-                  </span>
+                <div className="flex items-center justify-between border-b border-[#294D61]/50 pb-4">
+                  <span className="text-[#A5C1C9]">File Size</span>
+                  <span className="font-semibold">{fileSizeMB} MB</span>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-[#A8C3C8]">
-                    Product Type
-                  </span>
-                  <span className="font-semibold">
-                    Digital Download
-                  </span>
+                  <span className="text-[#A5C1C9]">Product Type</span>
+                  <span className="font-semibold">Digital Download</span>
                 </div>
               </div>
             </div>
 
             {/* Purchase Benefits */}
             <div className="mt-6 grid gap-3">
-              <div className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3 text-sm text-[#A8C3C8] transition-colors duration-300 hover:border-[#35D5D0]/30">
-                <span className="rounded-lg bg-[#35D5D0]/10 p-2">
-                  <ShieldCheck
-                    size={18}
-                    className="text-[#35D5D0]"
-                  />
-                </span>
-                Secure payment with Stripe
-              </div>
-
-              <div className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3 text-sm text-[#A8C3C8] transition-colors duration-300 hover:border-[#35D5D0]/30">
-                <span className="rounded-lg bg-[#35D5D0]/10 p-2">
-                  <Download
-                    size={18}
-                    className="text-[#35D5D0]"
-                  />
-                </span>
-                Digital download after successful purchase
-              </div>
-
-              <div className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3 text-sm text-[#A8C3C8] transition-colors duration-300 hover:border-[#35D5D0]/30">
-                <span className="rounded-lg bg-[#35D5D0]/10 p-2">
-                  <Check
-                    size={18}
-                    className="text-[#35D5D0]"
-                  />
-                </span>
-                One-time purchase
-              </div>
+              {benefits.map(({ icon: Icon, text }) => (
+                <div
+                  key={text}
+                  className="group flex items-center gap-3 rounded-xl border border-[#294D61]/50 bg-[#072E33]/40 px-4 py-3 text-sm text-[#A5C1C9] backdrop-blur-md transition-all duration-300 hover:border-[#35D5D0]/40 hover:bg-[#35D5D0]/5"
+                >
+                  <span className="rounded-lg border border-[#35D5D0]/20 bg-[#35D5D0]/10 p-2 transition-transform duration-300 group-hover:scale-110">
+                    <Icon size={18} className="text-[#35D5D0]" />
+                  </span>
+                  {text}
+                </div>
+              ))}
             </div>
 
             {/* Checkout Error */}
             {error && (
-              <p className="mt-5 rounded-xl border border-red-500/30 bg-gradient-to-br from-red-500/10 to-red-500/5 p-4 text-sm text-red-300">
+              <p className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300 backdrop-blur-md">
                 {error}
               </p>
             )}
@@ -849,40 +921,41 @@ export default function ProductDetailsPage() {
               type="button"
               onClick={handleBuyNow}
               disabled={purchaseButtonDisabled}
-              className="mt-8 flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-[#0F969C] to-[#35D5D0] px-6 py-4 text-lg font-bold text-[#05161A] shadow-xl shadow-[#35D5D0]/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[#35D5D0]/30 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+              className="group relative mt-8 flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-[#0F969C] to-[#35D5D0] px-6 py-4 text-lg font-bold text-[#05161A] shadow-xl shadow-[#35D5D0]/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-[#35D5D0]/30 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
             >
+              {/* shine sweep */}
+              <span className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-white/30 blur-md transition-all duration-700 group-hover:left-[150%]" />
+
               {buying ? (
                 <>
-                  <Loader2
-                    size={20}
-                    className="animate-spin"
-                  />
-                  Redirecting to Checkout...
+                  <Loader2 size={20} className="relative animate-spin" />
+                  <span className="relative">
+                    Redirecting to Checkout...
+                  </span>
                 </>
               ) : sessionLoading || purchaseStatusLoading ? (
                 <>
-                  <Loader2
-                    size={20}
-                    className="animate-spin"
-                  />
-                  Checking Account...
+                  <Loader2 size={20} className="relative animate-spin" />
+                  <span className="relative">Checking Account...</span>
                 </>
               ) : hasPurchased ? (
                 <>
-                  <Check size={20} />
-                  Already Purchased
+                  <Check size={20} className="relative" />
+                  <span className="relative">Already Purchased</span>
                 </>
               ) : !isBuyer ? (
-                <>Buyer Account Required</>
+                <span className="relative">Buyer Account Required</span>
               ) : (
                 <>
-                  <ShoppingCart size={20} />
-                  Buy Now - ${finalPrice.toFixed(2)}
+                  <ShoppingCart size={20} className="relative" />
+                  <span className="relative">
+                    Buy Now - ${finalPrice.toFixed(2)}
+                  </span>
                 </>
               )}
             </button>
 
-
+            {/* Wishlist */}
             <button
               type="button"
               onClick={handleWishlistToggle}
@@ -892,9 +965,9 @@ export default function ProductDetailsPage() {
                 wishlistSubmitting ||
                 !isBuyer
               }
-              className={`mt-4 flex w-full items-center justify-center gap-3 rounded-2xl border px-6 py-4 text-base font-bold transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50 ${isWishlisted
-                  ? "border-[#35D5D0]/40 bg-[#35D5D0]/10 text-[#35D5D0] hover:bg-[#35D5D0]/20"
-                  : "border-[#294D61] bg-[#072E33] text-[#F4FBFC] hover:border-[#35D5D0]/50 hover:bg-[#0C7075]/30 hover:text-[#35D5D0]"
+              className={`mt-4 flex w-full items-center justify-center gap-3 rounded-2xl border px-6 py-4 text-base font-bold backdrop-blur-md transition-all duration-300 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${isWishlisted
+                ? "border-[#35D5D0]/50 bg-[#35D5D0]/10 text-[#35D5D0] hover:bg-[#35D5D0]/20 hover:shadow-[0_0_24px_-6px_#35D5D0]"
+                : "border-[#294D61] bg-[#072E33]/70 text-[#F4FBFC] hover:border-[#35D5D0]/50 hover:bg-[#35D5D0]/10 hover:text-[#35D5D0]"
                 }`}
             >
               {wishlistSubmitting || wishlistLoading ? (
@@ -914,41 +987,51 @@ export default function ProductDetailsPage() {
                     ? "Remove from Wishlist"
                     : "Add to Wishlist"}
             </button>
-
-
-          </section>
+          </motion.section>
         </div>
 
         {/* Full Description */}
-        <section className="mt-20 rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur md:p-10">
-          <h2 className="flex items-center gap-3 text-2xl font-bold">
-            <span className="h-6 w-1 rounded-full bg-gradient-to-b from-[#35D5D0] to-[#0F969C]" />
-            Product Description
-          </h2>
+        <motion.section
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.6 }}
+          className="relative mt-20 overflow-hidden rounded-3xl border border-[#294D61]/60 bg-[#072E33]/60 p-6 shadow-lg shadow-black/20 backdrop-blur-xl md:p-10"
+        >
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#35D5D0]/50 to-transparent" />
 
-          <p className="mt-6 max-w-4xl whitespace-pre-line leading-8 text-[#A8C3C8]">
+          <SectionTitle>Product Description</SectionTitle>
+
+          <p className="mt-6 max-w-4xl whitespace-pre-line leading-8 text-[#A5C1C9]">
             {product.fullDescription}
           </p>
-        </section>
+        </motion.section>
 
         {/* Reviews & Ratings */}
-        <section className="mt-20 rounded-3xl border border-white/10 bg-gradient-to-b from-[#0A3A40] to-[#072E33] p-6 shadow-xl shadow-black/20 md:p-10">
+        <motion.section
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.6 }}
+          className="relative mt-12 overflow-hidden rounded-3xl border border-[#294D61]/60 bg-[#072E33]/60 p-6 shadow-xl shadow-black/20 backdrop-blur-xl md:p-10"
+        >
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#35D5D0]/50 to-transparent" />
+
           {/* Section Heading */}
           <div className="mb-10">
-            <h2 className="flex items-center gap-3 text-2xl font-bold md:text-3xl">
-              <span className="h-6 w-1 rounded-full bg-gradient-to-b from-[#35D5D0] to-[#0F969C]" />
+            <SectionTitle className="text-2xl md:text-3xl">
               Customer Reviews
-            </h2>
+            </SectionTitle>
 
-            <p className="mt-3 text-sm text-[#A8C3C8]">
+            <p className="mt-3 text-sm text-[#A5C1C9]">
               See what customers think about this product.
             </p>
           </div>
 
           {/* Rating Summary */}
-          <div className="mb-10 flex flex-col gap-6 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:flex-row sm:items-center">
+          <div className="mb-10 flex flex-col gap-6 rounded-2xl border border-[#294D61]/60 bg-[#05161A]/50 p-6 sm:flex-row sm:items-center">
             <div>
-              <p className="text-5xl font-extrabold text-[#35D5D0]">
+              <p className="bg-gradient-to-r from-[#35D5D0] to-[#6DE8E3] bg-clip-text text-5xl font-extrabold text-transparent">
                 {averageRating.toFixed(1)}
               </p>
 
@@ -966,20 +1049,20 @@ export default function ProductDetailsPage() {
                 ))}
               </div>
 
-              <p className="mt-2 text-sm text-[#A8C3C8]">
+              <p className="mt-2 text-sm text-[#A5C1C9]">
                 {reviews.length}{" "}
                 {reviews.length === 1 ? "Review" : "Reviews"}
               </p>
             </div>
 
-            <div className="sm:border-l sm:border-white/10 sm:pl-8">
+            <div className="sm:border-l sm:border-[#294D61]/60 sm:pl-8">
               <p className="font-semibold text-[#F4FBFC]">
                 {reviews.length > 0
                   ? "Customer satisfaction"
                   : "No ratings yet"}
               </p>
 
-              <p className="mt-2 max-w-md text-sm leading-6 text-[#A8C3C8]">
+              <p className="mt-2 max-w-md text-sm leading-6 text-[#A5C1C9]">
                 {reviews.length > 0
                   ? "Ratings and feedback from customers who purchased this digital product."
                   : "Be the first customer to share your experience with this product."}
@@ -989,12 +1072,12 @@ export default function ProductDetailsPage() {
 
           {/* Review Form */}
           {(canReview || myReview) && (
-            <div className="mb-10 rounded-2xl border border-[#35D5D0]/20 bg-[#05161A]/60 p-6">
+            <div className="mb-10 rounded-2xl border border-[#35D5D0]/25 bg-[#05161A]/60 p-6 shadow-[0_0_40px_-15px_rgba(53,213,208,0.3)]">
               <h3 className="text-xl font-bold">
                 {myReview ? "Update Your Review" : "Write a Review"}
               </h3>
 
-              <p className="mt-2 text-sm text-[#A8C3C8]">
+              <p className="mt-2 text-sm text-[#A5C1C9]">
                 Share your experience with this product.
               </p>
 
@@ -1012,13 +1095,13 @@ export default function ProductDetailsPage() {
                       disabled={reviewSubmitting}
                       onClick={() => setReviewRating(star)}
                       aria-label={`Rate ${star} out of 5 stars`}
-                      className="transition-transform hover:scale-110 disabled:opacity-50"
+                      className="transition-transform hover:scale-125 disabled:opacity-50"
                     >
                       <Star
                         size={30}
                         className={
                           star <= reviewRating
-                            ? "fill-[#35D5D0] text-[#35D5D0]"
+                            ? "fill-[#35D5D0] text-[#35D5D0] drop-shadow-[0_0_8px_rgba(53,213,208,0.5)]"
                             : "text-[#49666B]"
                         }
                       />
@@ -1041,12 +1124,10 @@ export default function ProductDetailsPage() {
                   rows={4}
                   maxLength={2000}
                   value={reviewComment}
-                  onChange={(e) =>
-                    setReviewComment(e.target.value)
-                  }
+                  onChange={(e) => setReviewComment(e.target.value)}
                   placeholder="Write your experience about this product..."
                   disabled={reviewSubmitting}
-                  className="w-full resize-y rounded-xl border border-[#294D61] bg-[#072E33] p-4 text-sm text-[#F4FBFC] outline-none transition focus:border-[#35D5D0] focus:ring-2 focus:ring-[#35D5D0]/10 disabled:opacity-50"
+                  className="w-full resize-y rounded-xl border border-[#294D61] bg-[#072E33]/80 p-4 text-sm text-[#F4FBFC] outline-none transition-all duration-300 placeholder:text-[#6DA5C0] hover:border-[#35D5D0]/40 focus:border-[#35D5D0] focus:ring-4 focus:ring-[#35D5D0]/15 disabled:opacity-50"
                 />
 
                 <p className="mt-2 text-right text-xs text-[#78979D]">
@@ -1061,7 +1142,6 @@ export default function ProductDetailsPage() {
                 </p>
               )}
 
-
               {/* Success */}
               {reviewSuccess && (
                 <p className="mt-4 rounded-xl border border-[#35D5D0]/20 bg-[#35D5D0]/10 p-3 text-sm text-[#35D5D0]">
@@ -1074,16 +1154,11 @@ export default function ProductDetailsPage() {
                 <button
                   type="button"
                   onClick={handleSubmitReview}
-                  disabled={
-                    reviewSubmitting || !reviewComment.trim()
-                  }
-                  className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0F969C] to-[#35D5D0] px-6 py-3 text-sm font-bold text-[#05161A] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={reviewSubmitting || !reviewComment.trim()}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0F969C] to-[#35D5D0] px-6 py-3 text-sm font-bold text-[#05161A] shadow-lg shadow-[#35D5D0]/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#35D5D0]/30 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
                 >
                   {reviewSubmitting && (
-                    <Loader2
-                      size={17}
-                      className="animate-spin"
-                    />
+                    <Loader2 size={17} className="animate-spin" />
                   )}
 
                   {myReview ? "Update Review" : "Submit Review"}
@@ -1105,11 +1180,11 @@ export default function ProductDetailsPage() {
 
           {/* Purchase Requirement */}
           {!canReview && !myReview && (
-            <div className="mb-10 rounded-2xl border border-[#294D61] bg-white/[0.03] p-5">
-              <p className="text-sm leading-6 text-[#A8C3C8]">
+            <div className="mb-10 rounded-2xl border border-[#294D61]/60 bg-[#05161A]/40 p-5">
+              <p className="text-sm leading-6 text-[#A5C1C9]">
                 Only customers who have successfully purchased this
-                product can submit a review. Purchase this product
-                to share your experience.
+                product can submit a review. Purchase this product to
+                share your experience.
               </p>
             </div>
           )}
@@ -1121,45 +1196,63 @@ export default function ProductDetailsPage() {
             </h3>
 
             {reviewsLoading ? (
-              <div className="flex justify-center py-12">
-                <Loader2
-                  size={30}
-                  className="animate-spin text-[#35D5D0]"
-                />
+              <div className="space-y-4">
+                {Array.from({ length: 2 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="space-y-3 rounded-2xl border border-[#294D61]/50 p-5"
+                  >
+                    <div className="h-4 w-32 animate-pulse rounded bg-[#294D61]/50" />
+                    <div className="h-3 w-full animate-pulse rounded bg-[#294D61]/30" />
+                    <div className="h-3 w-2/3 animate-pulse rounded bg-[#294D61]/30" />
+                  </div>
+                ))}
               </div>
             ) : reviews.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#294D61] py-12 text-center">
-                <Star
-                  size={35}
-                  className="mx-auto text-[#49666B]"
-                />
+              <div className="rounded-2xl border border-dashed border-[#294D61] bg-[#05161A]/30 py-12 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#35D5D0]/20 bg-[#35D5D0]/10">
+                  <Star size={26} className="text-[#35D5D0]" />
+                </div>
 
                 <p className="mt-4 font-semibold text-[#F4FBFC]">
                   No reviews yet
                 </p>
 
-                <p className="mt-2 text-sm text-[#A8C3C8]">
+                <p className="mt-2 text-sm text-[#A5C1C9]">
                   Be the first to review this product.
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
-                {reviews.map((review) => (
-                  <article
+                {reviews.map((review, index) => (
+                  <motion.article
                     key={review._id}
-                    className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition hover:border-[#35D5D0]/20"
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{
+                      duration: 0.4,
+                      delay: Math.min(index, 5) * 0.06,
+                    }}
+                    className="rounded-2xl border border-[#294D61]/60 bg-[#05161A]/40 p-5 transition-all duration-300 hover:border-[#35D5D0]/40 hover:bg-[#35D5D0]/5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h4 className="font-bold text-[#F4FBFC]">
-                          {review.buyerName}
-                        </h4>
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#35D5D0]/30 bg-[#35D5D0]/10 text-sm font-bold text-[#35D5D0]">
+                          {review.buyerName?.charAt(0).toUpperCase() || "U"}
+                        </div>
 
-                        <p className="mt-1 text-xs text-[#78979D]">
-                          {new Date(
-                            review.createdAt
-                          ).toLocaleDateString()}
-                        </p>
+                        <div>
+                          <h4 className="font-bold text-[#F4FBFC]">
+                            {review.buyerName}
+                          </h4>
+
+                          <p className="mt-0.5 text-xs text-[#78979D]">
+                            {new Date(
+                              review.createdAt
+                            ).toLocaleDateString()}
+                          </p>
+                        </div>
                       </div>
 
                       <div className="flex gap-1">
@@ -1177,37 +1270,43 @@ export default function ProductDetailsPage() {
                       </div>
                     </div>
 
-                    <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[#A8C3C8]">
+                    <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[#A5C1C9]">
                       {review.comment}
                     </p>
-                  </article>
+                  </motion.article>
                 ))}
               </div>
             )}
           </div>
-        </section>
+        </motion.section>
 
         {/* Tags */}
         {product.tags?.length > 0 && (
-          <section className="mt-10">
-            <h2 className="mb-5 flex items-center gap-3 text-lg font-bold">
-              <span className="h-5 w-1 rounded-full bg-gradient-to-b from-[#35D5D0] to-[#0F969C]" />
-              Tags
-            </h2>
+          <motion.section
+            initial={{ opacity: 0, y: 25 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.5 }}
+            className="mt-12"
+          >
+            <SectionTitle className="mb-5 text-lg">Tags</SectionTitle>
 
             <div className="flex flex-wrap gap-3">
               {product.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-[#294D61]/70 bg-[#072E33]/80 px-4 py-2 text-sm text-[#A8C3C8] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#35D5D0]/50 hover:bg-[#35D5D0]/10 hover:text-[#35D5D0]"
+                  className="rounded-full border border-[#294D61] bg-[#072E33]/60 px-4 py-2 text-sm text-[#A5C1C9] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#35D5D0]/50 hover:bg-[#35D5D0]/10 hover:text-[#35D5D0]"
                 >
                   #{tag}
                 </span>
               ))}
             </div>
-          </section>
+          </motion.section>
         )}
       </div>
+
+      {/* Bottom Border (same as hero) */}
+      <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#35D5D0]/30 to-transparent" />
     </main>
   );
 }
