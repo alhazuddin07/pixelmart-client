@@ -1,8 +1,10 @@
+
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Search, Package, Loader2 } from "lucide-react";
 
 interface ICategory {
@@ -15,6 +17,8 @@ interface IProduct {
   _id: string;
   name: string;
   shortDescription: string;
+  fullDescription?: string;
+  tags?: string[];
   thumbnailImage: string;
   regularPrice: number;
   discountPrice?: number;
@@ -26,13 +30,21 @@ const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
 export default function ProductsPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
   const [products, setProducts] = useState<IProduct[]>([]);
   const [categories, setCategories] = useState<ICategory[]>([]);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(
+    () => searchParams.get("search") || ""
+  );
+
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+
+  // Fetch products and categories
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -64,13 +76,37 @@ export default function ProductsPage() {
     fetchProducts();
   }, []);
 
+  // Handle search input and update URL
+  const handleSearch = (value: string) => {
+    setSearch(value);
+
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (value.trim()) {
+      params.set("search", value.trim());
+    } else {
+      params.delete("search");
+    }
+
+    const queryString = params.toString();
+
+    router.replace(
+      queryString ? `/products?${queryString}` : "/products",
+      { scroll: false }
+    );
+  };
+
+  // Filter products
   const filteredProducts = useMemo(() => {
+    const keyword = search.trim().toLowerCase();
+
     return products.filter((product) => {
       const matchesSearch =
-        product.name.toLowerCase().includes(search.toLowerCase()) ||
-        product.shortDescription
-          .toLowerCase()
-          .includes(search.toLowerCase());
+        product.name.toLowerCase().includes(keyword) ||
+        product.shortDescription.toLowerCase().includes(keyword) ||
+        product.tags?.some((tag) =>
+          tag.toLowerCase().includes(keyword)
+        );
 
       const matchesCategory =
         selectedCategory === "all" ||
@@ -87,10 +123,12 @@ export default function ProductsPage() {
         aria-hidden="true"
         className="pointer-events-none absolute -left-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-[#0F969C]/20 blur-[120px]"
       />
+
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-40 top-1/3 h-[26rem] w-[26rem] rounded-full bg-[#35D5D0]/10 blur-[130px]"
       />
+
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(53,213,208,0.07)_1px,transparent_0)] [background-size:28px_28px]"
@@ -128,8 +166,9 @@ export default function ProductsPage() {
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => handleSearch(e.target.value)}
               placeholder="Search products..."
+              aria-label="Search products"
               className="w-full rounded-xl border border-[#294D61]/70 bg-[#072E33]/80 py-3.5 pl-12 pr-4 text-sm text-white outline-none transition-all duration-300 placeholder:text-[#78979D] hover:border-[#35D5D0]/40 focus:border-[#35D5D0] focus:ring-4 focus:ring-[#35D5D0]/15"
             />
           </div>
@@ -197,17 +236,14 @@ export default function ProductsPage() {
                     className="object-cover transition duration-700 group-hover:scale-110"
                   />
 
-                  {/* Image overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-[#072E33] via-transparent to-transparent opacity-80" />
 
-                  {/* File type badge */}
                   {product.fileType && (
                     <span className="absolute left-3 top-3 rounded-full border border-white/10 bg-black/40 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur-md">
                       {product.fileType}
                     </span>
                   )}
 
-                  {/* Discount badge */}
                   {product.discountPrice !== undefined &&
                     product.discountPrice < product.regularPrice && (
                       <span className="absolute right-3 top-3 rounded-full bg-gradient-to-r from-[#35D5D0] to-[#0F969C] px-3 py-1 text-[11px] font-bold text-[#05161A] shadow-lg">
@@ -215,7 +251,7 @@ export default function ProductsPage() {
                         {Math.round(
                           ((product.regularPrice - product.discountPrice) /
                             product.regularPrice) *
-                            100
+                          100
                         )}
                         %
                       </span>
