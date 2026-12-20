@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { toast } from "@/components/ui/toast";
 import {
   ArrowLeft,
   Check,
@@ -329,7 +330,6 @@ export default function ProductDetailsPage() {
     try {
       setReviewSubmitting(true);
       setReviewError("");
-      setReviewSuccess("");
 
       const isEditing = Boolean(myReview);
 
@@ -359,11 +359,12 @@ export default function ProductDetailsPage() {
         );
       }
 
-      setReviewSuccess(
-        isEditing
+      toast.add({
+        title: isEditing ? "Review Updated" : "Review Submitted",
+        description: isEditing
           ? "Your review has been updated successfully."
-          : "Your review has been submitted successfully."
-      );
+          : "Your review has been submitted successfully.",
+      });
 
       // Refresh public reviews
       const reviewsResponse = await fetch(
@@ -407,16 +408,9 @@ export default function ProductDetailsPage() {
   const handleDeleteReview = async () => {
     if (!myReview) return;
 
-    const confirmed = window.confirm(
-      "Are you sure you want to delete your review?"
-    );
-
-    if (!confirmed) return;
-
     try {
       setReviewSubmitting(true);
       setReviewError("");
-      setReviewSuccess("");
 
       const response = await fetch(
         `${API_URL}/reviews/${myReview._id}`,
@@ -438,10 +432,12 @@ export default function ProductDetailsPage() {
       setReviewRating(5);
       setReviewComment("");
 
-      setReviewSuccess(
-        "Your review has been deleted successfully."
-      );
+      toast.add({
+        title: "Review Deleted",
+        description: "Your review has been deleted successfully.",
+      });
 
+      // Refresh public reviews
       const reviewsResponse = await fetch(
         `${API_URL}/reviews/product/${product?._id}`
       );
@@ -598,8 +594,8 @@ export default function ProductDetailsPage() {
                     type="button"
                     onClick={() => setSelectedImage(image)}
                     className={`relative aspect-square overflow-hidden rounded-xl border-2 bg-[#072E33] transition-all duration-300 hover:-translate-y-1 ${selectedImage === image
-                        ? "border-[#35D5D0] shadow-lg shadow-[#35D5D0]/20 ring-2 ring-[#35D5D0]/20"
-                        : "border-[#294D61]/70 opacity-70 hover:border-[#0F969C] hover:opacity-100"
+                      ? "border-[#35D5D0] shadow-lg shadow-[#35D5D0]/20 ring-2 ring-[#35D5D0]/20"
+                      : "border-[#294D61]/70 opacity-70 hover:border-[#0F969C] hover:opacity-100"
                       }`}
                   >
                     <Image
@@ -912,6 +908,7 @@ export default function ProductDetailsPage() {
                 </p>
               )}
 
+     
               {/* Success */}
               {reviewSuccess && (
                 <p className="mt-4 rounded-xl border border-[#35D5D0]/20 bg-[#35D5D0]/10 p-3 text-sm text-[#35D5D0]">
