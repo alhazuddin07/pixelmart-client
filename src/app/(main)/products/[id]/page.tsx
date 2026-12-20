@@ -10,6 +10,7 @@ import {
   ArrowLeft,
   Check,
   Download,
+  Heart,
   Loader2,
   Package,
   ShieldCheck,
@@ -81,6 +82,13 @@ export default function ProductDetailsPage() {
   // Purchase status
   const [hasPurchased, setHasPurchased] = useState(false);
   const [purchaseStatusLoading, setPurchaseStatusLoading] = useState(true);
+
+  // Wishlist states
+  const [wishlistId, setWishlistId] = useState<string | null>(null);
+  const [wishlistLoading, setWishlistLoading] = useState(true);
+  const [wishlistSubmitting, setWishlistSubmitting] = useState(false);
+
+  const isWishlisted = Boolean(wishlistId);
 
   // Review states
   const [reviews, setReviews] = useState<IReview[]>([]);
@@ -310,6 +318,116 @@ export default function ProductDetailsPage() {
       setBuying(false);
     }
   };
+
+
+  // Fetch buyer wishlist status
+  useEffect(() => {
+    if (!params.id || sessionLoading) return;
+
+    let isActive = true;
+
+    const fetchWishlistStatus = async () => {
+      try {
+        if (!isBuyer) return;
+
+        const response = await fetch(`${API_URL}/wishlist`, {
+          method: "GET",
+          credentials: "include",
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Failed to check wishlist.");
+        }
+
+        if (isActive) {
+          const existingItem = (result.data || []).find(
+            (item: { productId: string }) =>
+              String(item.productId) === String(params.id)
+          );
+
+          setWishlistId(existingItem?._id || null);
+        }
+      } catch (error) {
+        console.error("Wishlist loading error:", error);
+      } finally {
+        if (isActive) {
+          setWishlistLoading(false);
+        }
+      }
+    };
+
+    fetchWishlistStatus();
+
+    return () => {
+      isActive = false;
+    };
+  }, [params.id, isBuyer, sessionLoading]);
+
+  // Add or remove product from wishlist
+  const handleWishlistToggle = async () => {
+    if (!product || !isBuyer) return;
+
+    try {
+      setWishlistSubmitting(true);
+
+      const response = await fetch(
+        isWishlisted
+          ? `${API_URL}/wishlist/${wishlistId}`
+          : `${API_URL}/wishlist`,
+        {
+          method: isWishlisted ? "DELETE" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          ...(isWishlisted
+            ? {}
+            : {
+              body: JSON.stringify({
+                productId: product._id,
+              }),
+            }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Wishlist operation failed."
+        );
+      }
+
+      if (isWishlisted) {
+        setWishlistId(null);
+
+        toast.add({
+          title: "Removed from Wishlist",
+          description: "Product removed from your wishlist.",
+        });
+      } else {
+        setWishlistId(result.data._id);
+
+        toast.add({
+          title: "Added to Wishlist",
+          description: "Product saved to your wishlist.",
+        });
+      }
+    } catch (error) {
+      toast.add({
+        title: "Wishlist Error",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong.",
+      });
+    } finally {
+      setWishlistSubmitting(false);
+    }
+  };
+
 
   // Submit or update review
   const handleSubmitReview = async () => {
@@ -763,6 +881,41 @@ export default function ProductDetailsPage() {
                 </>
               )}
             </button>
+
+
+            <button
+              type="button"
+              onClick={handleWishlistToggle}
+              disabled={
+                sessionLoading ||
+                wishlistLoading ||
+                wishlistSubmitting ||
+                !isBuyer
+              }
+              className={`mt-4 flex w-full items-center justify-center gap-3 rounded-2xl border px-6 py-4 text-base font-bold transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50 ${isWishlisted
+                  ? "border-[#35D5D0]/40 bg-[#35D5D0]/10 text-[#35D5D0] hover:bg-[#35D5D0]/20"
+                  : "border-[#294D61] bg-[#072E33] text-[#F4FBFC] hover:border-[#35D5D0]/50 hover:bg-[#0C7075]/30 hover:text-[#35D5D0]"
+                }`}
+            >
+              {wishlistSubmitting || wishlistLoading ? (
+                <Loader2 size={20} className="animate-spin" />
+              ) : (
+                <Heart
+                  size={20}
+                  className={isWishlisted ? "fill-[#35D5D0]" : ""}
+                />
+              )}
+
+              {wishlistLoading
+                ? "Checking Wishlist..."
+                : wishlistSubmitting
+                  ? "Updating Wishlist..."
+                  : isWishlisted
+                    ? "Remove from Wishlist"
+                    : "Add to Wishlist"}
+            </button>
+
+
           </section>
         </div>
 
@@ -908,7 +1061,7 @@ export default function ProductDetailsPage() {
                 </p>
               )}
 
-     
+
               {/* Success */}
               {reviewSuccess && (
                 <p className="mt-4 rounded-xl border border-[#35D5D0]/20 bg-[#35D5D0]/10 p-3 text-sm text-[#35D5D0]">

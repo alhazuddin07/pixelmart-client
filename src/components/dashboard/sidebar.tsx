@@ -19,6 +19,7 @@ import {
   X,
   Store,
   Tags,
+  Star,
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
@@ -84,6 +85,11 @@ const menuItems: Record<
       icon: ClipboardList,
     },
     {
+      label: "Reviews",
+      href: "/dashboard/seller/reviews",
+      icon: Star,
+    },
+    {
       label: "My Profile",
       href: "/dashboard/seller/profile",
       icon: User,
@@ -120,6 +126,11 @@ const menuItems: Record<
       label: "Manage Orders",
       href: "/dashboard/admin/orders",
       icon: ClipboardList,
+    },
+    {
+      label: "My Profile",
+      href: "/dashboard/admin/profile",
+      icon: User,
     },
   ],
 };

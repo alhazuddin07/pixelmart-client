@@ -1,11 +1,6 @@
-import React from 'react';
+import ProfilePage from "@/components/shared/profile/profile-form";
 
-const ProfilePage = () => {
-    return (
-        <div>
-            my Profile
-        </div>
-    );
-};
 
-export default ProfilePage;
+export default function BuyerProfilePage() {
+  return <ProfilePage />;
+}
