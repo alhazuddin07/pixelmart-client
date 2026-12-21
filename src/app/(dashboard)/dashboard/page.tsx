@@ -4,6 +4,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import DashboardLoading from "./loading";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -41,11 +42,5 @@ export default function DashboardPage() {
     }
   }, [session, isPending, router]);
 
-  return (
-    <div className="flex min-h-screen items-center justify-center">
-      <p className="text-[#0F969C] font-medium">
-        Loading your dashboard...
-      </p>
-    </div>
-  );
+  return <DashboardLoading />;
 }
