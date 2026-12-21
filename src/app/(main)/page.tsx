@@ -1,4 +1,5 @@
 
+import CustomerReviews from "@/components/home/customer-reviews";
 import FeaturedCreators from "@/components/home/featured-creators";
 import FeaturedProducts from "@/components/home/featured-products";
 import HeroSection from "@/components/home/hero-section";
@@ -17,6 +18,8 @@ export default function Home() {
       <FeaturedCreators />
 
       <WhyChoosePixelMart />
+
+      <CustomerReviews />
 
     </main>
   );
