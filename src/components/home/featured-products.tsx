@@ -63,7 +63,7 @@ export default function FeaturedProducts() {
 
             const result = await response.json();
 
-            setProducts((result.data || []).slice(0, 4));
+            setProducts((result.data?.products || []).slice(0, 4));
         } catch (err) {
             console.error(err);
             setError("Unable to load featured products.");
