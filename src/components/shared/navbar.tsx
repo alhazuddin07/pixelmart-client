@@ -21,7 +21,7 @@ import {
 const navLinks = [
   { name: "Home", href: "/" },
   { name: "Explore Products", href: "/products" },
-  { name: "Become a Seller", href: "/buyer/become-seller" },
+  { name: "Become a Seller", href: "/dashboard/buyer/become-seller" },
   { name: "Categories", href: "/categories" },
   { name: "About", href: "/about" },
 ];

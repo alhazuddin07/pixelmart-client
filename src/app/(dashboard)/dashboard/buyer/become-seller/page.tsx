@@ -2,7 +2,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { CheckCircle2, Clock, Store, XCircle } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
 interface ISellerApplication {
     _id: string;
@@ -18,10 +20,21 @@ const API_URL =
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export default function BecomeSellerPage() {
+    const router = useRouter();
+
+    // Authentication
+    const { data: session, isPending: sessionPending } =
+        authClient.useSession();
+
+    const user = session?.user;
+    const isAuthenticated = Boolean(user);
+
+    // Form states
     const [experience, setExperience] = useState("");
     const [reason, setReason] = useState("");
     const [portfolioUrl, setPortfolioUrl] = useState("");
 
+    // Application state
     const [application, setApplication] =
         useState<ISellerApplication | null>(null);
 
@@ -30,12 +43,27 @@ export default function BecomeSellerPage() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
+    // Authentication check and fetch application
     useEffect(() => {
+        if (sessionPending) return;
+
+        // Redirect guest users to sign in
+        if (!isAuthenticated) {
+            router.replace(
+                "/sign-in?callbackURL=/dashboard/buyer/become-seller"
+            );
+            return;
+        }
+
         const fetchMyApplication = async () => {
             try {
+                setError("");
+
                 const response = await fetch(
                     `${API_URL}/seller-applications/me`,
-                    { credentials: "include" }
+                    {
+                        credentials: "include",
+                    }
                 );
 
                 const result = await response.json();
@@ -48,7 +76,6 @@ export default function BecomeSellerPage() {
 
                 const data = result.data;
 
-                // Support either a direct application or an application wrapper.
                 setApplication(data?.application ?? data ?? null);
             } catch (err) {
                 setError(
@@ -62,8 +89,9 @@ export default function BecomeSellerPage() {
         };
 
         fetchMyApplication();
-    }, []);
+    }, [sessionPending, isAuthenticated, router]);
 
+    // Submit seller application
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
@@ -103,7 +131,9 @@ export default function BecomeSellerPage() {
             }
 
             setApplication(result.data);
-            setSuccess("Your seller application was submitted successfully!");
+            setSuccess(
+                "Your seller application was submitted successfully!"
+            );
 
             setExperience("");
             setReason("");
@@ -119,7 +149,8 @@ export default function BecomeSellerPage() {
         }
     };
 
-        if (loading) {
+    // Loading state
+    if (sessionPending || loading) {
         return (
             <div className="flex min-h-[60vh] items-center justify-center">
                 <div className="relative h-12 w-12">
@@ -130,10 +161,16 @@ export default function BecomeSellerPage() {
         );
     }
 
+    // Guest users should not see the application form
+    if (!isAuthenticated) {
+        return null;
+    }
+
     const isPending = application?.status === "pending";
 
     return (
         <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 sm:space-y-6 sm:px-6 sm:py-8 lg:space-y-8 lg:px-0">
+
             {/* Header */}
             <section className="group relative flex flex-col items-start gap-4 overflow-hidden rounded-2xl border border-[#294D61]/60 bg-gradient-to-br from-[#072E33]/70 via-[#0B2A3A]/50 to-transparent p-5 backdrop-blur-md transition-all duration-300 hover:border-[#35D5D0]/40 sm:flex-row sm:gap-5 sm:rounded-3xl sm:p-6 md:p-8">
                 <div className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-[#35D5D0]/10 blur-3xl transition-opacity duration-500 group-hover:opacity-100" />
@@ -162,6 +199,7 @@ export default function BecomeSellerPage() {
                         Your Application Status
                     </h2>
 
+                    {/* Pending */}
                     {application.status === "pending" && (
                         <div className="flex items-start gap-3 rounded-2xl border border-yellow-400/20 bg-yellow-400/5 p-4 sm:gap-4 sm:p-5">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400/10 shadow-[0_0_18px_-4px_rgba(250,204,21,0.5)] sm:h-11 sm:w-11">
@@ -180,6 +218,7 @@ export default function BecomeSellerPage() {
                         </div>
                     )}
 
+                    {/* Rejected */}
                     {application.status === "rejected" && (
                         <div className="flex items-start gap-3 rounded-2xl border border-red-400/20 bg-red-400/5 p-4 sm:gap-4 sm:p-5">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-400/10 shadow-[0_0_18px_-4px_rgba(248,113,113,0.5)] sm:h-11 sm:w-11">
@@ -210,6 +249,7 @@ export default function BecomeSellerPage() {
                         </div>
                     )}
 
+                    {/* Approved */}
                     {application.status === "approved" && (
                         <div className="flex items-start gap-3 rounded-2xl border border-[#35D5D0]/20 bg-[#35D5D0]/5 p-4 sm:gap-4 sm:p-5">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#35D5D0]/10 shadow-[0_0_18px_-4px_rgba(53,213,208,0.6)] sm:h-11 sm:w-11">
@@ -309,13 +349,14 @@ export default function BecomeSellerPage() {
                             />
                         </div>
 
-                        {/* Messages */}
+                        {/* Error */}
                         {error && (
                             <div className="break-words rounded-xl border border-red-400/20 bg-red-400/5 px-4 py-3 text-sm text-red-400">
                                 {error}
                             </div>
                         )}
 
+                        {/* Success */}
                         {success && (
                             <div className="break-words rounded-xl border border-[#35D5D0]/20 bg-[#35D5D0]/5 px-4 py-3 text-sm text-[#35D5D0]">
                                 {success}
