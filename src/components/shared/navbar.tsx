@@ -59,24 +59,21 @@ export default function Navbar() {
   return (
     <header className="pointer-events-none sticky top-0 z-50 h-20">
       <div
-        className={`pointer-events-auto relative mx-auto w-full transition-all duration-500 ease-out ${
-          scrolled ? "max-w-6xl translate-y-3 px-3 sm:px-0" : "max-w-full px-0"
-        }`}
+        className={`pointer-events-auto relative mx-auto w-full transition-all duration-500 ease-out ${scrolled ? "max-w-6xl translate-y-3 px-3 sm:px-0" : "max-w-full px-0"
+          }`}
       >
         <nav
-          className={`transition-all duration-500 ease-out ${
-            scrolled
-              ? "h-16 rounded-full border border-[#164652] bg-[#04161B]/70 shadow-[0_10px_40px_-10px_rgba(6,194,212,0.25)] backdrop-blur-xl"
+          className={`transition-all duration-500 ease-out ${scrolled
+              ? "h-16 rounded-full border border-[#2A8F94]/60 bg-[#0B3840]/80 shadow-[0_10px_40px_-10px_rgba(6,194,212,0.35)] backdrop-blur-xl"
               : "h-20 rounded-none border-b border-[#113D48] border-x-transparent border-t-transparent bg-[#04161B]/85 backdrop-blur-md"
-          }`}
+            }`}
         >
           <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2.5">
               <div
-                className={`flex items-center justify-center rounded-xl bg-linear-to-br from-[#06C2D4] to-[#19D4E6] text-[#03161B] shadow-md shadow-cyan-500/25 transition-all duration-500 ${
-                  scrolled ? "h-9 w-9" : "h-10 w-10"
-                }`}
+                className={`flex items-center justify-center rounded-xl bg-linear-to-br from-[#06C2D4] to-[#19D4E6] text-[#03161B] shadow-md shadow-cyan-500/25 transition-all duration-500 ${scrolled ? "h-9 w-9" : "h-10 w-10"
+                  }`}
               >
                 <ShoppingBag size={scrolled ? 20 : 22} />
               </div>
@@ -94,11 +91,10 @@ export default function Navbar() {
                   <Link
                     key={link.name}
                     href={link.href}
-                    className={`relative rounded-full px-4 py-2 font-sans text-sm font-semibold transition-all duration-200 ${
-                      active
+                    className={`relative rounded-full px-4 py-2 font-sans text-sm font-semibold transition-all duration-200 ${active
                         ? "bg-[#06C2D4]/15 text-[#06C2D4]"
                         : "text-[#B8D3DA] hover:bg-[#0A2B34] hover:text-[#F4FBFC]"
-                    }`}
+                      }`}
                   >
                     {link.name}
                   </Link>
@@ -180,11 +176,10 @@ export default function Navbar() {
         {/* Mobile Navigation */}
         {isMenuOpen && (
           <div
-            className={`absolute left-0 right-0 top-full overflow-hidden border border-[#164652] bg-[#04161B]/95 p-4 shadow-2xl backdrop-blur-xl md:hidden ${
-              scrolled
+            className={`absolute left-0 right-0 top-full overflow-hidden border border-[#164652] bg-[#04161B]/95 p-4 shadow-2xl backdrop-blur-xl md:hidden ${scrolled
                 ? "mx-3 mt-2 rounded-3xl sm:mx-0"
                 : "mt-0 rounded-b-3xl border-x-0 border-t-0"
-            }`}
+              }`}
           >
             <div className="flex flex-col gap-1">
               {navLinks.map((link) => (
@@ -192,11 +187,10 @@ export default function Navbar() {
                   key={link.name}
                   href={link.href}
                   onClick={() => setIsMenuOpen(false)}
-                  className={`rounded-xl px-4 py-3 font-sans text-sm font-semibold transition ${
-                    isActive(link.href)
+                  className={`rounded-xl px-4 py-3 font-sans text-sm font-semibold transition ${isActive(link.href)
                       ? "bg-[#06C2D4]/15 text-[#06C2D4]"
                       : "text-[#B8D3DA] hover:bg-[#0A2B34] hover:text-[#F4FBFC]"
-                  }`}
+                    }`}
                 >
                   {link.name}
                 </Link>

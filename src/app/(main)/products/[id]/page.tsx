@@ -117,6 +117,7 @@ export default function ProductDetailsPage() {
   const [selectedImage, setSelectedImage] = useState("");
   const [loading, setLoading] = useState(true);
   const [buying, setBuying] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
 
   // Purchase status
@@ -356,6 +357,55 @@ export default function ProductDetailsPage() {
           : "Something went wrong."
       );
       setBuying(false);
+    }
+  };
+
+  // Download purchased product
+  const handleDownload = async () => {
+    if (!product || !hasPurchased) return;
+
+    try {
+      setDownloading(true);
+
+      const response = await fetch(
+        `${API_URL}/products/${product._id}/download`,
+        {
+          method: "GET",
+          credentials: "include",
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Unable to download product."
+        );
+      }
+
+      const downloadUrl = result.data?.downloadUrl;
+
+      if (!downloadUrl) {
+        throw new Error("Download URL was not returned.");
+      }
+
+      // Start file download
+      window.location.assign(downloadUrl);
+
+      toast.add({
+        title: "Download Started",
+        description: `${product.name} is ready to download.`,
+      });
+    } catch (error) {
+      toast.add({
+        title: "Download Failed",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong.",
+      });
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -954,6 +1004,28 @@ export default function ProductDetailsPage() {
                 </>
               )}
             </button>
+
+            {/* Download Purchased Product */}
+            {hasPurchased && (
+              <button
+                type="button"
+                onClick={handleDownload}
+                disabled={downloading}
+                className="group relative mt-4 flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl border border-[#35D5D0]/50 bg-[#35D5D0]/10 px-6 py-4 text-lg font-bold text-[#35D5D0] shadow-lg shadow-[#35D5D0]/10 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#35D5D0] hover:bg-[#35D5D0]/20 hover:shadow-xl hover:shadow-[#35D5D0]/20 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {downloading ? (
+                  <>
+                    <Loader2 size={20} className="animate-spin" />
+                    Preparing Download...
+                  </>
+                ) : (
+                  <>
+                    <Download size={20} />
+                    Download Product
+                  </>
+                )}
+              </button>
+            )}
 
             {/* Wishlist */}
             <button

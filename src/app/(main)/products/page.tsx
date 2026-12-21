@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -28,8 +29,23 @@ interface IProduct {
   thumbnailImage: string;
   regularPrice: number;
   discountPrice?: number;
+  effectivePrice: number;
   fileType: string;
   category: ICategory;
+  averageRating: number | null;
+  reviewCount: number;
+  seller?: {
+    _id: string;
+    name: string;
+    image?: string;
+  };
+}
+
+interface IPagination {
+  currentPage: number;
+  limit: number;
+  totalProducts: number;
+  totalPages: number;
 }
 
 const API_URL =
@@ -56,35 +72,51 @@ export default function ProductsPage() {
 
   const [products, setProducts] = useState<IProduct[]>([]);
   const [categories, setCategories] = useState<ICategory[]>([]);
-  const [search, setSearch] = useState(
-    () => searchParams.get("search") || ""
-  );
 
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const search = searchParams.get("search") || "";
+  const selectedCategory = searchParams.get("category") || "all";
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch products and categories
+  const queryString = searchParams.toString();
+
+  const [pagination, setPagination] = useState<IPagination>({
+    currentPage: 1,
+    limit: 8,
+    totalProducts: 0,
+    totalPages: 1,
+  });
+
+  // Fetch products whenever URL query parameters change
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const [productsRes, categoriesRes] = await Promise.all([
-          fetch(`${API_URL}/products/public`),
-          fetch(`${API_URL}/categories/active`),
-        ]);
+        const productsUrl = queryString
+          ? `${API_URL}/products/public?${queryString}`
+          : `${API_URL}/products/public`;
 
-        if (!productsRes.ok || !categoriesRes.ok) {
+        const productsRes = await fetch(productsUrl);
+
+        if (!productsRes.ok) {
           throw new Error("Failed to load products.");
         }
 
         const productsData = await productsRes.json();
-        const categoriesData = await categoriesRes.json();
 
-        setProducts(productsData.data || []);
-        setCategories(categoriesData.data || []);
+        setProducts(productsData.data?.products || []);
+
+        setPagination(
+          productsData.data?.pagination || {
+            currentPage: 1,
+            limit: 8,
+            totalProducts: 0,
+            totalPages: 1,
+          }
+        );
       } catch (err) {
         console.error(err);
         setError("Unable to load products. Please try again.");
@@ -94,12 +126,30 @@ export default function ProductsPage() {
     };
 
     fetchProducts();
+  }, [queryString]);
+
+  // Fetch categories only once
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await fetch(`${API_URL}/categories/active`);
+
+        if (!response.ok) {
+          throw new Error("Failed to load categories.");
+        }
+
+        const data = await response.json();
+        setCategories(data.data || []);
+      } catch (err) {
+        console.error("Category fetch error:", err);
+      }
+    };
+
+    fetchCategories();
   }, []);
 
   // Handle search input and update URL
   const handleSearch = (value: string) => {
-    setSearch(value);
-
     const params = new URLSearchParams(searchParams.toString());
 
     if (value.trim()) {
@@ -107,6 +157,8 @@ export default function ProductsPage() {
     } else {
       params.delete("search");
     }
+
+    params.delete("page");
 
     const queryString = params.toString();
 
@@ -116,29 +168,128 @@ export default function ProductsPage() {
     );
   };
 
-  // Filter products
-  const filteredProducts = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
+  // Handle category filter and update URL
+  const handleCategoryChange = (value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
 
-    return products.filter((product) => {
-      const matchesSearch =
-        product.name.toLowerCase().includes(keyword) ||
-        product.shortDescription.toLowerCase().includes(keyword) ||
-        product.tags?.some((tag) =>
-          tag.toLowerCase().includes(keyword)
-        );
+    if (value === "all") {
+      params.delete("category");
+    } else {
+      params.set("category", value);
+    }
 
-      const matchesCategory =
-        selectedCategory === "all" ||
-        product.category?._id === selectedCategory;
+    params.delete("page");
 
-      return matchesSearch && matchesCategory;
+    const queryString = params.toString();
+
+    router.replace(
+      queryString ? `/products?${queryString}` : "/products",
+      { scroll: false }
+    );
+  };
+
+  // Handle minimum and maximum price filters
+  const handlePriceChange = (
+    key: "minPrice" | "maxPrice",
+    value: string
+  ) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (value.trim() && Number(value) >= 0) {
+      params.set(key, value);
+    } else {
+      params.delete(key);
+    }
+
+    params.delete("page");
+
+    const queryString = params.toString();
+
+    router.replace(
+      queryString ? `/products?${queryString}` : "/products",
+      { scroll: false }
+    );
+  };
+
+  // Handle rating filter and update URL
+  const handleRatingChange = (value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (value === "all") {
+      params.delete("rating");
+    } else {
+      params.set("rating", value);
+    }
+
+    params.delete("page");
+
+    const queryString = params.toString();
+
+    router.replace(
+      queryString ? `/products?${queryString}` : "/products",
+      { scroll: false }
+    );
+  };
+
+  // Handle file type filter and update URL
+  const handleFileTypeChange = (value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (value === "all") {
+      params.delete("fileType");
+    } else {
+      params.set("fileType", value);
+    }
+
+    params.delete("page");
+
+    const queryString = params.toString();
+
+    router.replace(
+      queryString ? `/products?${queryString}` : "/products",
+      { scroll: false }
+    );
+  };
+
+  // Handle pagination and update URL
+  const handlePageChange = (page: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    params.set("page", String(page));
+
+    const queryString = params.toString();
+
+    router.replace(`/products?${queryString}`, {
+      scroll: false,
     });
-  }, [products, search, selectedCategory]);
+  };
+
+  // Handle product sorting
+  const handleSortChange = (value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (value === "newest") {
+      params.delete("sort");
+    } else {
+      params.set("sort", value);
+    }
+
+    params.delete("page");
+
+    const queryString = params.toString();
+
+    router.replace(
+      queryString ? `/products?${queryString}` : "/products",
+      { scroll: false }
+    );
+  };
+
+  // Products are already filtered by the backend
+  const filteredProducts = products;
 
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-[#05161A] px-5 py-14 text-[#F4FBFC] md:px-10 lg:px-16 lg:py-20">
-      {/* Background: same grid + glows as the hero */}
+      {/* Background */}
       <div
         aria-hidden="true"
         className="hero-grid pointer-events-none absolute inset-0 -z-10"
@@ -185,14 +336,15 @@ export default function ProductsPage() {
           </p>
         </motion.div>
 
-        {/* Search and Category Filter */}
+        {/* Search and Filters */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.15 }}
-          className="mb-12 flex flex-col gap-3 rounded-2xl border border-[#294D61] bg-[#072E33]/70 p-2 shadow-[0_15px_50px_rgba(0,0,0,0.3)] backdrop-blur-xl transition-all duration-300 focus-within:border-[#35D5D0]/60 focus-within:shadow-[0_0_0_4px_rgba(53,213,208,0.12),0_15px_50px_rgba(0,0,0,0.3)] md:flex-row md:items-center"
+          className="mb-12 flex flex-col gap-3 rounded-2xl border border-[#294D61] bg-[#072E33]/70 p-2 shadow-[0_15px_50px_rgba(0,0,0,0.3)] backdrop-blur-xl transition-all duration-300 focus-within:border-[#35D5D0]/60 focus-within:shadow-[0_0_0_4px_rgba(53,213,208,0.12),0_15px_50px_rgba(0,0,0,0.3)] md:flex-row md:flex-wrap md:items-center"
         >
-          <div className="group/search relative flex-1">
+          {/* Search */}
+          <div className="group/search relative min-w-0 flex-1">
             <Search
               size={20}
               className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6DA5C0] transition-colors group-focus-within/search:text-[#35D5D0]"
@@ -208,14 +360,13 @@ export default function ProductsPage() {
             />
           </div>
 
-          <div className="hidden h-8 w-px bg-[#294D61] md:block" />
-
-          <div className="relative md:w-64">
+          {/* Category Filter */}
+          <div className="relative md:w-52">
             <select
               value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
+              onChange={(e) => handleCategoryChange(e.target.value)}
               aria-label="Filter by category"
-              className="h-12 w-full cursor-pointer appearance-none rounded-xl border border-transparent bg-[#05161A]/60 pl-4 pr-11 text-sm text-[#F4FBFC] outline-none transition-all duration-300 hover:border-[#35D5D0]/40 focus:border-[#35D5D0]/60"
+              className="h-12 w-full cursor-pointer appearance-none rounded-xl border border-[#294D61] bg-[#05161A]/60 pl-4 pr-11 text-sm text-[#F4FBFC] outline-none transition-all duration-300 hover:border-[#35D5D0]/40 focus:border-[#35D5D0]/60"
             >
               <option value="all" className="bg-[#072E33]">
                 All Categories
@@ -237,10 +388,105 @@ export default function ProductsPage() {
               className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#35D5D0]"
             />
           </div>
+
+          {/* Minimum Price */}
+          <input
+            type="number"
+            min="0"
+            placeholder="Min Price ($)"
+            aria-label="Minimum price"
+            value={searchParams.get("minPrice") || ""}
+            onChange={(e) =>
+              handlePriceChange("minPrice", e.target.value)
+            }
+            className="h-12 w-full rounded-xl border border-[#294D61] bg-[#05161A]/60 px-4 text-sm text-[#F4FBFC] outline-none placeholder:text-[#6DA5C0] transition-colors hover:border-[#35D5D0]/40 focus:border-[#35D5D0]/60 md:w-36"
+          />
+
+          {/* Maximum Price */}
+          <input
+            type="number"
+            min="0"
+            placeholder="Max Price ($)"
+            aria-label="Maximum price"
+            value={searchParams.get("maxPrice") || ""}
+            onChange={(e) =>
+              handlePriceChange("maxPrice", e.target.value)
+            }
+            className="h-12 w-full rounded-xl border border-[#294D61] bg-[#05161A]/60 px-4 text-sm text-[#F4FBFC] outline-none placeholder:text-[#6DA5C0] transition-colors hover:border-[#35D5D0]/40 focus:border-[#35D5D0]/60 md:w-36"
+          />
+
+          {/* Rating Filter */}
+          <div className="relative md:w-40">
+            <select
+              value={searchParams.get("rating") || "all"}
+              onChange={(e) => handleRatingChange(e.target.value)}
+              aria-label="Filter by rating"
+              className="h-12 w-full cursor-pointer appearance-none rounded-xl border border-[#294D61] bg-[#05161A]/60 pl-4 pr-10 text-sm text-[#F4FBFC] outline-none transition-all duration-300 hover:border-[#35D5D0]/40 focus:border-[#35D5D0]/60"
+            >
+              <option value="all" className="bg-[#072E33]">
+                All Ratings
+              </option>
+              <option value="4" className="bg-[#072E33]">
+                4+ Stars
+              </option>
+              <option value="3" className="bg-[#072E33]">
+                3+ Stars
+              </option>
+              <option value="2" className="bg-[#072E33]">
+                2+ Stars
+              </option>
+              <option value="1" className="bg-[#072E33]">
+                1+ Stars
+              </option>
+            </select>
+
+            <ChevronDown
+              size={18}
+              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#35D5D0]"
+            />
+          </div>
+
+          {/* File Type Filter */}
+          <div className="relative md:w-40">
+            <select
+              value={searchParams.get("fileType") || "all"}
+              onChange={(e) => handleFileTypeChange(e.target.value)}
+              aria-label="Filter by file type"
+              className="h-12 w-full cursor-pointer appearance-none rounded-xl border border-[#294D61] bg-[#05161A]/60 pl-4 pr-10 text-sm text-[#F4FBFC] outline-none transition-all duration-300 hover:border-[#35D5D0]/40 focus:border-[#35D5D0]/60"
+            >
+              <option value="all" className="bg-[#072E33]">
+                All File Types
+              </option>
+              <option value="PNG" className="bg-[#072E33]">
+                PNG
+              </option>
+              <option value="JPG" className="bg-[#072E33]">
+                JPG
+              </option>
+              <option value="PDF" className="bg-[#072E33]">
+                PDF
+              </option>
+              <option value="SVG" className="bg-[#072E33]">
+                SVG
+              </option>
+              <option value="PSD" className="bg-[#072E33]">
+                PSD
+              </option>
+              <option value="ZIP" className="bg-[#072E33]">
+                ZIP
+              </option>
+            </select>
+
+            <ChevronDown
+              size={18}
+              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#35D5D0]"
+            />
+          </div>
+
         </motion.div>
 
-        {/* Product Count */}
-        <div className="mb-8 flex items-center justify-between">
+        {/* Product Count and Sorting */}
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="flex items-center gap-3 text-xl font-bold">
             <span className="h-6 w-1 rounded-full bg-gradient-to-b from-[#35D5D0] to-[#0F969C]" />
             All Products
@@ -248,6 +494,27 @@ export default function ProductsPage() {
               {filteredProducts.length}
             </span>
           </h2>
+
+          <div className="flex items-center gap-3">
+            <label
+              htmlFor="product-sort"
+              className="whitespace-nowrap text-sm text-[#A5C1C9]"
+            >
+              Sort by:
+            </label>
+
+            <select
+              id="product-sort"
+              value={searchParams.get("sort") || "newest"}
+              onChange={(e) => handleSortChange(e.target.value)}
+              className="h-11 min-w-48 cursor-pointer rounded-xl border border-[#294D61] bg-[#072E33] px-4 text-sm text-[#F4FBFC] outline-none transition-colors hover:border-[#35D5D0]/50 focus:border-[#35D5D0]"
+            >
+              <option value="newest">Newest</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="rating">Highest Rated</option>
+            </select>
+          </div>
         </div>
 
         {/* Loading */}
@@ -287,7 +554,7 @@ export default function ProductsPage() {
                   whileHover={{ y: -8 }}
                   className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#294D61]/60 bg-[#072E33]/60 shadow-lg shadow-black/20 backdrop-blur-xl transition-[border-color,box-shadow] duration-300 hover:border-[#35D5D0]/50 hover:shadow-[0_20px_60px_-15px_rgba(53,213,208,0.35)]"
                 >
-                  {/* Top shine line on hover */}
+                  {/* Top shine line */}
                   <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-[#35D5D0]/0 to-transparent transition-all duration-500 group-hover:via-[#35D5D0]/80" />
 
                   {/* Thumbnail */}
@@ -323,7 +590,7 @@ export default function ProductsPage() {
                         {Math.round(
                           ((product.regularPrice - product.discountPrice!) /
                             product.regularPrice) *
-                            100
+                          100
                         )}
                         %
                       </span>
@@ -350,6 +617,30 @@ export default function ProductsPage() {
                     <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-[#A5C1C9]">
                       {product.shortDescription}
                     </p>
+
+                    {/* Seller and Rating */}
+                    <div className="mt-4 flex flex-col gap-2 text-sm">
+                      <p className="text-[#A5C1C9]">
+                        Seller:{" "}
+                        <span className="font-semibold text-[#F4FBFC]">
+                          {product.seller?.name || "Unknown Seller"}
+                        </span>
+                      </p>
+
+                      <div className="flex items-center gap-2">
+                        <span className="text-[#35D5D0]">★</span>
+
+                        <span className="font-semibold text-[#F4FBFC]">
+                          {product.averageRating !== null
+                            ? product.averageRating.toFixed(1)
+                            : "No ratings"}
+                        </span>
+
+                        <span className="text-xs text-[#78979D]">
+                          ({product.reviewCount} reviews)
+                        </span>
+                      </div>
+                    </div>
 
                     {/* Price */}
                     <div className="mt-5 flex items-baseline gap-2.5 border-t border-[#294D61]/60 pt-4">
@@ -382,6 +673,52 @@ export default function ProductsPage() {
           </div>
         )}
 
+        {/* Pagination */}
+        {!loading && !error && pagination.totalPages > 1 && (
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
+            {/* Previous Button */}
+            <button
+              type="button"
+              disabled={pagination.currentPage === 1}
+              onClick={() => handlePageChange(pagination.currentPage - 1)}
+              className="rounded-xl border border-[#294D61] bg-[#072E33] px-4 py-2.5 text-sm font-semibold text-[#F4FBFC] transition-all hover:border-[#35D5D0] hover:text-[#35D5D0] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Previous
+            </button>
+
+            {/* Page Numbers */}
+            {Array.from(
+              { length: pagination.totalPages },
+              (_, index) => index + 1
+            ).map((page) => (
+              <button
+                key={page}
+                type="button"
+                onClick={() => handlePageChange(page)}
+                aria-current={
+                  pagination.currentPage === page ? "page" : undefined
+                }
+                className={`flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-semibold transition-all ${pagination.currentPage === page
+                    ? "border-[#35D5D0] bg-[#0F969C] text-[#05161A] shadow-lg shadow-[#35D5D0]/20"
+                    : "border-[#294D61] bg-[#072E33] text-[#F4FBFC] hover:border-[#35D5D0] hover:text-[#35D5D0]"
+                  }`}
+              >
+                {page}
+              </button>
+            ))}
+
+            {/* Next Button */}
+            <button
+              type="button"
+              disabled={pagination.currentPage === pagination.totalPages}
+              onClick={() => handlePageChange(pagination.currentPage + 1)}
+              className="rounded-xl border border-[#294D61] bg-[#072E33] px-4 py-2.5 text-sm font-semibold text-[#F4FBFC] transition-all hover:border-[#35D5D0] hover:text-[#35D5D0] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        )}
+
         {/* Empty State */}
         {!loading && !error && filteredProducts.length === 0 && (
           <motion.div
@@ -403,7 +740,7 @@ export default function ProductsPage() {
         )}
       </div>
 
-      {/* Bottom Border (same as hero) */}
+      {/* Bottom Border */}
       <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#35D5D0]/30 to-transparent" />
     </main>
   );
