@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -11,13 +10,36 @@ import {
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { X } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, Mail, User, X } from "lucide-react";
+import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "motion/react";
 
 import { authClient } from "@/lib/auth-client";
 import { uploadImage } from "@/lib/upload-image";
 
+const inputClass =
+    "peer h-12 w-full rounded-xl border border-white/10 bg-black/25 pl-11 pr-4 text-base text-[#F4FBFC] sm:text-sm placeholder:text-[#5E7E86] outline-none transition hover:border-white/20 focus:border-[#06C2D4] focus:ring-4 focus:ring-[#06C2D4]/15";
+
+const iconClass =
+    "pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5E7E86] transition peer-focus:text-[#06C2D4]";
+
+const labelClass = "mb-2 block text-sm font-medium text-[#D8EFF3]";
+
+const eyeClass =
+    "absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#799CA5] transition hover:text-[#06C2D4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#06C2D4]";
+
+const list = {
+    hidden: {},
+    show: { transition: { staggerChildren: 0.09, delayChildren: 0.25 } },
+};
+
+const item = {
+    hidden: { opacity: 0, y: 16 },
+    show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 260, damping: 22 } },
+};
+
 export default function SignupPage() {
     const router = useRouter();
+    const reduceMotion = useReducedMotion();
 
     const imageInputRef = useRef<HTMLInputElement>(null);
 
@@ -25,6 +47,8 @@ export default function SignupPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirm, setShowConfirm] = useState(false);
 
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState("");
@@ -152,7 +176,6 @@ export default function SignupPage() {
 
             console.log("Signup Successful!");
 
-
             router.push("/");
             router.refresh();
 
@@ -170,197 +193,145 @@ export default function SignupPage() {
     };
 
     return (
-        <main className="flex min-h-screen items-center justify-center px-4 py-10">
+        <MotionConfig reducedMotion="user">
+        <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-[#05161A] px-4 py-8 sm:px-6 sm:py-12 lg:px-12">
+            {/* Background (same as the login page) */}
+            <div aria-hidden className="hero-grid pointer-events-none absolute inset-0" />
+            <motion.div aria-hidden animate={{ x: [0, 40, 0], y: [0, -30, 0] }} transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }} className="pointer-events-none absolute -left-40 top-1/3 h-64 w-64 rounded-full bg-teal-500/20 blur-[120px] md:h-96 md:w-96" />
+            <motion.div aria-hidden animate={{ x: [0, -40, 0], y: [0, -30, 0] }} transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }} className="pointer-events-none absolute -right-40 top-1/3 h-64 w-64 rounded-full bg-teal-500/20 blur-[120px] md:h-96 md:w-96" />
+            <div aria-hidden className="pointer-events-none absolute -top-32 left-1/2 h-64 w-full max-w-lg -translate-x-1/2 rounded-full bg-teal-300/10 blur-[100px]" />
+            <div aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-teal-400/40 to-transparent" />
 
-            <div className="w-full max-w-md rounded-2xl border border-[#113D48] bg-[#072027]/90 p-8 shadow-2xl shadow-cyan-950/40 backdrop-blur-md">
-
-                {/* Header */}
-                <div className="mb-8 text-center">
-
-                    <Link
-                        href="/"
-                        className="font-heading text-3xl font-normal tracking-tight text-[#F4FBFC]"
-                    >
-                        Pixel<span className="text-[#06C2D4]">Mart</span>
-                    </Link>
-
-                    <h1 className="mt-5 font-heading text-2xl font-normal text-[#F4FBFC]">
-                        Create Your Account
-                    </h1>
-
-                    <p className="mt-2 text-sm text-[#94B4BC]">
+            <div className="relative grid w-full max-w-6xl items-center gap-16 lg:grid-cols-2">
+                {/* Desktop only brand panel */}
+                <motion.section initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, ease: "easeOut" }} className="hidden lg:block">
+                    <h2 className="font-heading text-5xl leading-tight text-[#F4FBFC] xl:text-6xl">
+                        Your PixelMart account starts here.
+                    </h2>
+                    <p className="mt-5 max-w-md text-lg text-[#94B4BC]">
                         Join PixelMart and explore digital products.
                     </p>
+                </motion.section>
 
-                </div>
-
-                {/* Signup Form */}
-                <form onSubmit={handleSignup} className="space-y-5">
-
-                    {/* Name */}
-                    <div>
-                        <label
-                            htmlFor="name"
-                            className="mb-2 block text-sm font-medium text-[#D8EFF3]"
-                        >
-                            Full Name *
-                        </label>
-
-                        <input
-                            id="name"
-                            type="text"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            placeholder="Enter your full name"
-                            autoComplete="name"
-                            className="w-full rounded-lg border border-[#13424E] bg-[#05181D] px-4 py-3 text-sm text-[#F4FBFC] placeholder:text-[#5E7E86] outline-none transition focus:border-[#06C2D4] focus:ring-2 focus:ring-[#06C2D4]/20"
-                            required
-                        />
-                    </div>
-
-                    {/* Email */}
-                    <div>
-                        <label
-                            htmlFor="email"
-                            className="mb-2 block text-sm font-medium text-[#D8EFF3]"
-                        >
-                            Email Address *
-                        </label>
-
-                        <input
-                            id="email"
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="Enter your email address"
-                            autoComplete="email"
-                            className="w-full rounded-lg border border-[#13424E] bg-[#05181D] px-4 py-3 text-sm text-[#F4FBFC] placeholder:text-[#5E7E86] outline-none transition focus:border-[#06C2D4] focus:ring-2 focus:ring-[#06C2D4]/20"
-                            required
-                        />
-                    </div>
-
-                    {/* Profile Photo */}
-                    <div>
-                        <label
-                            htmlFor="image"
-                            className="mb-2 block text-sm font-medium text-[#D8EFF3]"
-                        >
-                            Profile Photo *
-                        </label>
-
-                        <input
-                            ref={imageInputRef}
-                            id="image"
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            onChange={handleImageChange}
-                            className="w-full rounded-lg border border-[#13424E] bg-[#05181D] px-3 py-3 text-sm text-[#D8EFF3] file:mr-3 file:rounded-md file:border-0 file:bg-[#0B2E37] file:px-3 file:py-2 file:font-medium file:text-[#06C2D4]"
-                        />
-
-                        <p className="mt-2 text-xs text-[#799CA5]">
-                            JPG, PNG or WebP. Maximum size 5MB.
-                        </p>
-
-                        {/* Image Preview */}
-                        {previewUrl && (
-                            <div className="mt-4 flex items-center gap-4">
-
-                                <img
-                                    src={previewUrl}
-                                    alt="Profile preview"
-                                    className="h-20 w-20 rounded-full border border-[#13424E] object-cover"
-                                />
-
-                                <button
-                                    type="button"
-                                    onClick={handleRemoveImage}
-                                    className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-300 shadow-sm transition-all duration-200 hover:border-red-400/50 hover:bg-red-500/20 hover:text-red-200 hover:shadow-md active:scale-95"
-                                >
-                                    <X size={14} strokeWidth={2.5} />
-                                    Remove photo
-                                </button>
-
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Password */}
-                    <div>
-                        <label
-                            htmlFor="password"
-                            className="mb-2 block text-sm font-medium text-[#D8EFF3]"
-                        >
-                            Password *
-                        </label>
-
-                        <input
-                            id="password"
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Create a password"
-                            autoComplete="new-password"
-                            className="w-full rounded-lg border border-[#13424E] bg-[#05181D] px-4 py-3 text-sm text-[#F4FBFC] placeholder:text-[#5E7E86] outline-none transition focus:border-[#06C2D4] focus:ring-2 focus:ring-[#06C2D4]/20"
-                            required
-                        />
-
-                        <p className="mt-2 text-xs text-[#799CA5]">
-                            At least 6 characters, including uppercase and lowercase letters.
-                        </p>
-                    </div>
-
-                    {/* Confirm Password */}
-                    <div>
-                        <label
-                            htmlFor="confirmPassword"
-                            className="mb-2 block text-sm font-medium text-[#D8EFF3]"
-                        >
-                            Confirm Password *
-                        </label>
-
-                        <input
-                            id="confirmPassword"
-                            type="password"
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            placeholder="Confirm your password"
-                            autoComplete="new-password"
-                            className="w-full rounded-lg border border-[#13424E] bg-[#05181D] px-4 py-3 text-sm text-[#F4FBFC] placeholder:text-[#5E7E86] outline-none transition focus:border-[#06C2D4] focus:ring-2 focus:ring-[#06C2D4]/20"
-                            required
-                        />
-                    </div>
-
-                    {/* Error Message */}
-                    {error && (
-                        <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-                            {error}
+                {/* Card with gradient border */}
+                <motion.div
+                    initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, ease: "easeOut" }}
+                    className="relative mx-auto w-full max-w-md rounded-3xl bg-gradient-to-b from-[#06C2D4]/60 via-white/10 to-white/5 p-px shadow-2xl shadow-cyan-950/60 md:max-w-lg lg:max-w-md lg:justify-self-end"
+                >
+                    <div className="rounded-[calc(1.5rem-1px)] bg-[#072027]/90 px-5 py-7 backdrop-blur-xl sm:p-10 md:p-12 lg:p-10">
+                        {/* Header */}
+                        <div className="mb-8 text-center">
+                            <Link href="/" className="font-heading text-2xl tracking-tight text-[#F4FBFC]">
+                                Pixel<span className="text-[#06C2D4]">Mart</span>
+                            </Link>
+                            <h1 className="mt-6 font-heading text-2xl text-[#F4FBFC] sm:text-3xl">
+                                Create your account
+                            </h1>
                         </div>
-                    )}
 
-                    {/* Submit Button */}
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full rounded-full bg-[#06C2D4] py-3 font-semibold text-[#03161B] shadow-md shadow-cyan-500/25 transition hover:bg-[#19D4E6] disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                        {loading ? "Creating Account..." : "Create Account"}
-                    </button>
+                        <motion.form onSubmit={handleSignup} variants={list} initial="hidden" animate="show" className="space-y-5">
+                            {/* Name */}
+                            <motion.div variants={item}>
+                                <label htmlFor="name" className={labelClass}>Full name</label>
+                                <div className="relative">
+                                    <input id="name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your full name" autoComplete="name" className={inputClass} required />
+                                    <User size={18} className={iconClass} />
+                                </div>
+                            </motion.div>
 
-                </form>
+                            {/* Email */}
+                            <motion.div variants={item}>
+                                <label htmlFor="email" className={labelClass}>Email address</label>
+                                <div className="relative">
+                                    <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" className={inputClass} required />
+                                    <Mail size={18} className={iconClass} />
+                                </div>
+                            </motion.div>
 
-                {/* Login Link */}
-                <p className="mt-7 text-center text-sm text-[#94B4BC]">
-                    Already have an account?{" "}
+                            {/* Profile Photo */}
+                            <motion.div variants={item}>
+                                <label htmlFor="image" className={labelClass}>Profile photo</label>
+                                <input
+                                    ref={imageInputRef}
+                                    id="image"
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    onChange={handleImageChange}
+                                    className="w-full cursor-pointer rounded-xl border border-dashed border-white/15 bg-black/25 p-3 text-sm text-[#94B4BC] transition hover:border-[#06C2D4]/60 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#0B2E37] file:px-3 file:py-2 file:font-medium file:text-[#06C2D4]"
+                                />
+                                <p className="mt-2 text-xs text-[#799CA5]">JPG, PNG or WebP. Maximum size 5MB.</p>
 
-                    <Link
-                        href="/sign-in"
-                        className="font-semibold text-[#06C2D4] hover:underline"
-                    >
-                        Sign in
-                    </Link>
-                </p>
+                                <AnimatePresence>
+                                {previewUrl && (
+                                    <motion.div initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} className="mt-4 flex items-center gap-4">
+                                        <img src={previewUrl} alt="Profile preview" className="h-20 w-20 rounded-full border-2 border-[#06C2D4]/60 object-cover" />
+                                        <button type="button" onClick={handleRemoveImage} className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-300 transition hover:bg-red-500/20 active:scale-95">
+                                            <X size={14} strokeWidth={2.5} />
+                                            Remove photo
+                                        </button>
+                                    </motion.div>
+                                )}
+                                </AnimatePresence>
+                            </motion.div>
 
+                            {/* Password */}
+                            <motion.div variants={item}>
+                                <label htmlFor="password" className={labelClass}>Password</label>
+                                <div className="relative">
+                                    <input id="password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Create a password" autoComplete="new-password" className={`${inputClass} !pr-12`} required />
+                                    <Lock size={18} className={iconClass} />
+                                    <button type="button" onClick={() => setShowPassword(!showPassword)} className={eyeClass} aria-label={showPassword ? "Hide password" : "Show password"}>
+                                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                    </button>
+                                </div>
+                                <p className="mt-2 text-xs text-[#799CA5]">
+                                    At least 6 characters, including uppercase and lowercase letters.
+                                </p>
+                            </motion.div>
+
+                            {/* Confirm Password */}
+                            <motion.div variants={item}>
+                                <label htmlFor="confirmPassword" className={labelClass}>Confirm password</label>
+                                <div className="relative">
+                                    <input id="confirmPassword" type={showConfirm ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Confirm your password" autoComplete="new-password" className={`${inputClass} !pr-12`} required />
+                                    <Lock size={18} className={iconClass} />
+                                    <button type="button" onClick={() => setShowConfirm(!showConfirm)} className={eyeClass} aria-label={showConfirm ? "Hide confirm password" : "Show confirm password"}>
+                                        {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                                    </button>
+                                </div>
+                            </motion.div>
+
+                            {error && (
+                                <motion.div
+                                    key={error}
+                                    role="alert"
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1, x: [0, -10, 10, -6, 6, 0] }}
+                                    transition={{ duration: 0.45 }}
+                                    className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+                                >
+                                    {error}
+                                </motion.div>
+                            )}
+
+                            <motion.button variants={item} whileHover={loading ? undefined : { scale: 1.02 }} whileTap={loading ? undefined : { scale: 0.97 }} type="submit" disabled={loading} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#06C2D4] to-teal-300 font-semibold text-[#03161B] shadow-lg shadow-cyan-500/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60">
+                                {loading && <Loader2 size={18} className="animate-spin" />}
+                                {loading ? "Creating account..." : "Create account"}
+                            </motion.button>
+                        </motion.form>
+
+                        <p className="mt-8 border-t border-white/10 pt-6 text-center text-sm text-[#94B4BC]">
+                            Already have an account?{" "}
+                            <Link href="/sign-in" className="font-semibold text-[#06C2D4] hover:underline">
+                                Sign in
+                            </Link>
+                        </p>
+                    </div>
+                </motion.div>
             </div>
         </main>
+        </MotionConfig>
     );
 }
