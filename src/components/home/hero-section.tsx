@@ -49,6 +49,73 @@ const assetCards = [
 
 const popularTags = ["UI Kits", "Templates", "Icons", "Mockups"];
 
+// Scattered glowing dots across the hero background (visual only)
+const glowDots = [
+  {
+    position: "left-[6%] top-[14%]",
+    size: "h-2 w-2",
+    color: "bg-[#35D5D0] shadow-[0_0_16px_#35D5D0]",
+    delay: "0s",
+    hide: "",
+  },
+  {
+    position: "left-[46%] top-[8%]",
+    size: "h-1.5 w-1.5",
+    color: "bg-[#6DE8E3] shadow-[0_0_14px_#6DE8E3]",
+    delay: "0.8s",
+    hide: "hidden sm:block",
+  },
+  {
+    position: "left-[3%] top-[48%]",
+    size: "h-1.5 w-1.5",
+    color: "bg-[#A78BFA] shadow-[0_0_14px_#A78BFA]",
+    delay: "1.6s",
+    hide: "",
+  },
+  {
+    position: "left-[40%] bottom-[10%]",
+    size: "h-2 w-2",
+    color: "bg-[#35D5D0] shadow-[0_0_16px_#35D5D0]",
+    delay: "2.2s",
+    hide: "hidden md:block",
+  },
+  {
+    position: "right-[5%] top-[10%]",
+    size: "h-2.5 w-2.5",
+    color: "bg-[#6DE8E3] shadow-[0_0_18px_#6DE8E3]",
+    delay: "0.4s",
+    hide: "",
+  },
+  {
+    position: "right-[3%] top-[55%]",
+    size: "h-1.5 w-1.5",
+    color: "bg-[#FBBF75] shadow-[0_0_14px_#FBBF75]",
+    delay: "1.2s",
+    hide: "",
+  },
+  {
+    position: "right-[18%] bottom-[7%]",
+    size: "h-2 w-2",
+    color: "bg-[#A78BFA] shadow-[0_0_16px_#A78BFA]",
+    delay: "2.8s",
+    hide: "hidden sm:block",
+  },
+  {
+    position: "left-[24%] top-[30%]",
+    size: "h-1 w-1",
+    color: "bg-[#35D5D0] shadow-[0_0_10px_#35D5D0]",
+    delay: "1.9s",
+    hide: "hidden lg:block",
+  },
+  {
+    position: "right-[32%] top-[22%]",
+    size: "h-1 w-1",
+    color: "bg-[#6DE8E3] shadow-[0_0_10px_#6DE8E3]",
+    delay: "0.6s",
+    hide: "hidden lg:block",
+  },
+];
+
 export default function HeroSection() {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
@@ -72,6 +139,17 @@ export default function HeroSection() {
       <div className="pointer-events-none absolute -left-40 top-10 -z-10 h-96 w-96 rounded-full bg-[#0F969C]/20 blur-[120px]" />
       <div className="pointer-events-none absolute -right-32 bottom-0 -z-10 h-96 w-96 rounded-full bg-[#35D5D0]/15 blur-[120px]" />
       <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-[#6DE8E3]/10 blur-[110px]" />
+
+      {/* Scattered glowing dots */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        {glowDots.map((dot, index) => (
+          <span
+            key={index}
+            className={`absolute animate-pulse rounded-full ${dot.position} ${dot.size} ${dot.color} ${dot.hide}`}
+            style={{ animationDelay: dot.delay, animationDuration: "3s" }}
+          />
+        ))}
+      </div>
 
       <div className="mx-auto grid min-h-[680px] max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:gap-10 lg:px-10 lg:py-24">
         {/* Left Content */}
@@ -149,8 +227,8 @@ export default function HeroSection() {
             </form>
 
             {/* Popular tags */}
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-[#6DA5C0]">
+            <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-2.5 sm:mt-4">
+              <span className="w-full text-xs font-semibold uppercase tracking-wider text-[#6DA5C0] sm:w-auto sm:font-medium sm:normal-case sm:tracking-normal">
                 Popular:
               </span>
               {popularTags.map((tag) => (
@@ -158,7 +236,7 @@ export default function HeroSection() {
                   key={tag}
                   type="button"
                   onClick={() => goToProducts(tag)}
-                  className="rounded-full border border-[#294D61] bg-[#072E33]/50 px-3 py-1 text-xs font-medium text-[#A5C1C9] transition-all duration-200 hover:border-[#35D5D0]/50 hover:bg-[#35D5D0]/10 hover:text-[#35D5D0]"
+                  className="whitespace-nowrap rounded-full border border-[#294D61] bg-[#072E33]/50 px-3 py-1.5 text-xs font-medium text-[#A5C1C9] transition-all duration-200 hover:border-[#35D5D0]/50 hover:bg-[#35D5D0]/10 hover:text-[#35D5D0] active:scale-95 sm:py-1"
                 >
                   {tag}
                 </button>
@@ -168,7 +246,7 @@ export default function HeroSection() {
 
           {/* CTA */}
           <div
-            className="hero-fade-up mt-8 flex flex-wrap items-center gap-5"
+            className="hero-fade-up mt-7 flex flex-col items-start gap-4 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5"
             style={{ animationDelay: "0.45s" }}
           >
             <Link
@@ -182,7 +260,7 @@ export default function HeroSection() {
               />
             </Link>
 
-            <span className="h-5 w-px bg-[#294D61]" />
+            <span className="hidden h-5 w-px bg-[#294D61] sm:block" />
 
             <span className="flex items-center gap-2 text-sm text-[#8BAEB9]">
               <Download size={16} className="text-[#35D5D0]" />
@@ -202,8 +280,21 @@ export default function HeroSection() {
           {/* Outer orbit ring */}
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
             <div className="hero-spin relative h-[21rem] w-[21rem] rounded-full border border-dashed border-[#35D5D0]/20 sm:h-[26rem] sm:w-[26rem]">
-              <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#35D5D0] shadow-[0_0_14px_#35D5D0]" />
-              <span className="absolute -bottom-1 left-1/4 h-1.5 w-1.5 rounded-full bg-[#6DE8E3]/70" />
+              <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-[#35D5D0] shadow-[0_0_18px_#35D5D0]" />
+              <span className="absolute -bottom-1 left-1/4 h-1.5 w-1.5 rounded-full bg-[#6DE8E3]/80 shadow-[0_0_10px_#6DE8E3]" />
+              <span className="absolute -left-1 top-1/3 h-2 w-2 rounded-full bg-[#A78BFA] shadow-[0_0_14px_#A78BFA]" />
+              <span className="absolute -right-1 top-2/3 h-2 w-2 rounded-full bg-[#FBBF75] shadow-[0_0_14px_#FBBF75]" />
+              <span className="absolute -bottom-1 right-1/4 h-1 w-1 rounded-full bg-[#35D5D0] shadow-[0_0_8px_#35D5D0]" />
+            </div>
+          </div>
+
+          {/* NEW: Middle orbit ring */}
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            <div className="hero-spin relative h-[18.5rem] w-[18.5rem] rounded-full border border-dotted border-[#6DE8E3]/25 [animation-duration:45s] sm:h-[23rem] sm:w-[23rem]">
+              <span className="absolute -top-1 left-[28%] h-2 w-2 rounded-full bg-[#6DE8E3] shadow-[0_0_14px_#6DE8E3]" />
+              <span className="absolute -bottom-1.5 left-[62%] h-2.5 w-2.5 rounded-full bg-[#35D5D0] shadow-[0_0_16px_#35D5D0]" />
+              <span className="absolute -left-1 top-[68%] h-1.5 w-1.5 rounded-full bg-[#A78BFA] shadow-[0_0_12px_#A78BFA]" />
+              <span className="absolute -right-1 top-[30%] h-1.5 w-1.5 rounded-full bg-[#6DE8E3]/80 shadow-[0_0_10px_#6DE8E3]" />
             </div>
           </div>
 
@@ -211,7 +302,15 @@ export default function HeroSection() {
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
             <div className="hero-spin-rev relative h-[16rem] w-[16rem] rounded-full border border-[#35D5D0]/10 sm:h-[20rem] sm:w-[20rem]">
               <span className="absolute -right-1 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-[#A78BFA] shadow-[0_0_12px_#A78BFA]" />
+              <span className="absolute -left-1 top-1/4 h-1.5 w-1.5 rounded-full bg-[#35D5D0] shadow-[0_0_12px_#35D5D0]" />
+              <span className="absolute -bottom-1 left-1/3 h-2 w-2 rounded-full bg-[#6DE8E3] shadow-[0_0_14px_#6DE8E3]" />
+              <span className="absolute -top-1 right-1/4 h-1 w-1 rounded-full bg-[#FBBF75] shadow-[0_0_10px_#FBBF75]" />
             </div>
+          </div>
+
+          {/* NEW: Pulsing ring around the core */}
+          <div className="absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 sm:h-56 sm:w-56">
+            <span className="hero-ping absolute inset-0 rounded-full border border-[#35D5D0]/30" />
           </div>
 
           {/* Center Core */}
