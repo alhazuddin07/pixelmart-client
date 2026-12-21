@@ -3,6 +3,7 @@ import CustomerReviews from "@/components/home/customer-reviews";
 import FeaturedCreators from "@/components/home/featured-creators";
 import FeaturedProducts from "@/components/home/featured-products";
 import HeroSection from "@/components/home/hero-section";
+import PopularCategories from "@/components/home/popular-categories";
 import TrendingProducts from "@/components/home/trending-products";
 import WhyChoosePixelMart from "@/components/home/why-choose-pixelmart";
 
@@ -20,6 +21,8 @@ export default function Home() {
       <WhyChoosePixelMart />
 
       <CustomerReviews />
+
+      <PopularCategories />
 
     </main>
   );
