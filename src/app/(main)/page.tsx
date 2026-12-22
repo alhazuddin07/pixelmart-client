@@ -6,6 +6,7 @@ import HeroSection from "@/components/home/hero-section";
 import PopularCategories from "@/components/home/popular-categories";
 import TrendingProducts from "@/components/home/trending-products";
 import WhyChoosePixelMart from "@/components/home/why-choose-pixelmart";
+import FAQS from "@/components/home/faqs";
 
 export default function Home() {
   return (
@@ -23,6 +24,8 @@ export default function Home() {
       <CustomerReviews />
 
       <PopularCategories />
+
+      <FAQS />
 
     </main>
   );
