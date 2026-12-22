@@ -1,7 +1,9 @@
+
 import type { Metadata } from "next";
 import { Archivo_Black, Geist_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toast";
+import AskAI from "@/components/shared/ask-ai";
 
 const archivoBlack = Archivo_Black({
   weight: "400",
@@ -23,7 +25,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "PixelMart",
-  description: "Discover amazing products, great deals, and a seamless shopping experience.",
+  description:
+    "Discover amazing products, great deals, and a seamless shopping experience.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -34,10 +37,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-[#031216] font-sans text-[#F4FBFC]">
         {children}
+
+        <AskAI />
+        <Toaster />
       </body>
-
-      <Toaster />
-
     </html>
   );
 }
